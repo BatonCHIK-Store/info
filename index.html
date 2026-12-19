@@ -32,7 +32,6 @@
       background-color: #0d2116;
     }
 
-    /* Фон из корня репозитория, слегка увеличен, чтобы не было полос по краям */
     body::before {
       content: "";
       position: fixed;
@@ -45,7 +44,6 @@
       z-index: -2;
     }
 
-    /* Лёгкое затемнение поверх фона для читаемости */
     body::after {
       content: "";
       position: fixed;
@@ -313,7 +311,6 @@
       min-height: 90px;
     }
 
-    /* ===== Календарь (сетка) ===== */
     .calendar-header {
       display: flex;
       align-items: center;
@@ -402,27 +399,6 @@
       white-space: nowrap;
     }
 
-    /* Блок загрузки расписания админом */
-    .admin-schedule {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 18px;
-      border: 1px dashed var(--border);
-      background: rgba(8, 20, 13, 0.55);
-    }
-
-    .admin-schedule h3 {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      color: var(--accent);
-    }
-
-    .admin-schedule input[type="file"] {
-      color: var(--text);
-      margin: 8px 0;
-    }
-
-    /* Модалка добавления события */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -541,7 +517,6 @@
 
   <main class="page">
 
-    <!-- Вкладка: Вопросы -->
     <section class="tab-content active" id="tab-chat">
       <div class="card">
         <h2>Вопросы к ИИ-ассистенту</h2>
@@ -561,7 +536,6 @@
       </div>
     </section>
 
-    <!-- Вкладка: Календарь -->
     <section class="tab-content" id="tab-calendar">
       <div class="card">
         <div class="calendar-header">
@@ -573,30 +547,18 @@
         </div>
 
         <div class="calendar-grid" id="calendarGrid"></div>
-
-        <div class="admin-schedule">
-          <h3>Загрузка расписания (для администратора)</h3>
-          <p class="muted">
-            Формат файла: каждая строка — событие вида<br />
-            <code>2026-12-20 10:00 | Планёрка | Обсуждение недели</code><br />
-            или JSON-массив объектов <code>{date,time,title,description}</code>.
-          </p>
-          <input type="file" id="scheduleFile" accept=".txt,.json,text/plain,application/json" />
-          <div class="row" style="margin-top: 8px;">
-            <button id="loadScheduleBtn" type="button">Загрузить расписание</button>
-            <button id="clearScheduleBtn" type="button">Очистить календарь</button>
-          </div>
-        </div>
+        <p class="muted" style="margin-top: 14px;">
+          Расписание подгружается автоматически из файла <code>schedule.txt</code> в корне репозитория.
+          Нажмите на любой день, чтобы добавить или удалить событие.
+        </p>
       </div>
     </section>
 
   </main>
 
-  <!-- Модалка дня / события -->
   <div class="modal-backdrop" id="eventModal">
     <div class="modal">
       <h3 id="modalTitle">События дня</h3>
-
       <div class="events-day-modal" id="dayEventsList"></div>
 
       <div class="field">
@@ -625,20 +587,66 @@
   <script>
     const WORKER_URL = "https://doc-chat-api.anas2013tatar.workers.dev";
 
-    // ===== Календарь =====
-    const STORAGE_KEY = "batonchik_calendar_events";
+    const LOCAL_KEY = "batonchik_local_events";
+    let scheduleEvents = [];
 
-    function getEvents() {
+    function getLocalEvents() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(LOCAL_KEY);
         return raw ? JSON.parse(raw) : [];
       } catch (e) {
         return [];
       }
     }
 
-    function saveEvents(events) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    function saveLocalEvents(events) {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(events));
+    }
+
+    function getAllEvents() {
+      return scheduleEvents.concat(getLocalEvents());
+    }
+
+    function parseScheduleText(text) {
+      const result = [];
+      if (!text) return result;
+      const trimmed = text.trim();
+      if (!trimmed) return result;
+
+      try {
+        const json = JSON.parse(trimmed);
+        if (Array.isArray(json)) {
+          for (let i = 0; i < json.length; i++) {
+            const x = json[i];
+            if (x && x.date && x.title) {
+              result.push({
+                date: String(x.date),
+                time: x.time ? String(x.time) : "",
+                title: String(x.title),
+                description: x.description ? String(x.description) : ""
+              });
+            }
+          }
+          return result;
+        }
+      } catch (e) {}
+
+      const lines = trimmed.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        const parts = line.split("|");
+        if (parts.length < 2) continue;
+        const dateTime = parts[0].trim().split(/\s+/);
+        const date = dateTime[0];
+        const time = dateTime[1] || "";
+        const title = parts[1].trim();
+        const description = parts[2] ? parts[2].trim() : "";
+        if (date && title) {
+          result.push({ date: date, time: time, title: title, description: description });
+        }
+      }
+      return result;
     }
 
     let currentDate = new Date();
@@ -680,24 +688,21 @@
       const today = new Date();
       const todayStr = formatDate(today.getFullYear(), today.getMonth(), today.getDate());
 
-      const events = getEvents();
+      const events = getAllEvents();
 
       for (let i = 0; i < startDay; i++) {
         const d = prevMonthDays - startDay + i + 1;
-        const cell = createCell(year, month - 1, d, true, events, todayStr);
-        grid.appendChild(cell);
+        grid.appendChild(createCell(year, month - 1, d, true, events, todayStr));
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
-        const cell = createCell(year, month, d, false, events, todayStr);
-        grid.appendChild(cell);
+        grid.appendChild(createCell(year, month, d, false, events, todayStr));
       }
 
       const totalCells = startDay + daysInMonth;
       const remaining = (7 - (totalCells % 7)) % 7;
       for (let d = 1; d <= remaining; d++) {
-        const cell = createCell(year, month + 1, d, true, events, todayStr);
-        grid.appendChild(cell);
+        grid.appendChild(createCell(year, month + 1, d, true, events, todayStr));
       }
     }
 
@@ -750,7 +755,6 @@
       renderCalendar();
     });
 
-        // ===== Модалка дня =====
     const eventModal = document.getElementById("eventModal");
     const modalTitle = document.getElementById("modalTitle");
     const dayEventsList = document.getElementById("dayEventsList");
@@ -759,9 +763,9 @@
     const eventTitleInput = document.getElementById("eventTitle");
     const eventDescInput = document.getElementById("eventDesc");
 
-    function renderDayEvents(dateStr) {
+        function renderDayEvents(dateStr) {
       dayEventsList.innerHTML = "";
-      const events = getEvents();
+      const events = getAllEvents();
       const dayEvents = events.filter(function (ev) { return ev.date === dateStr; });
       if (!dayEvents.length) {
         const empty = document.createElement("div");
@@ -783,13 +787,13 @@
         del.type = "button";
         del.textContent = "Удалить";
         del.addEventListener("click", function () {
-          const list = getEvents();
-          const idx = list.findIndex(function (x) {
+          const local = getLocalEvents();
+          const idx = local.findIndex(function (x) {
             return x.date === ev.date && x.time === ev.time && x.title === ev.title && (x.description || "") === (ev.description || "");
           });
           if (idx !== -1) {
-            list.splice(idx, 1);
-            saveEvents(list);
+            local.splice(idx, 1);
+            saveLocalEvents(local);
             renderCalendar();
             renderDayEvents(dateStr);
           }
@@ -827,9 +831,9 @@
         return;
       }
 
-      const events = getEvents();
-      events.push({ date: date, time: time, title: title, description: description });
-      saveEvents(events);
+      const local = getLocalEvents();
+      local.push({ date: date, time: time, title: title, description: description });
+      saveLocalEvents(local);
       renderCalendar();
       renderDayEvents(date);
       eventTitleInput.value = "";
@@ -837,64 +841,17 @@
       eventTimeInput.value = "";
     });
 
-    // ===== Загрузка расписания админом =====
-    document.getElementById("loadScheduleBtn").addEventListener("click", function () {
-      const fileInput = document.getElementById("scheduleFile");
-      const file = fileInput.files[0];
-      if (!file) {
-        alert("Выберите файл расписания.");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const text = String(e.target.result || "").trim();
-        if (!text) {
-          alert("Файл пуст.");
-          return;
-        }
-        let parsed = [];
-        try {
-          const json = JSON.parse(text);
-          if (Array.isArray(json)) {
-            parsed = json.filter(function (x) { return x && x.date && x.title; });
-          }
-        } catch (err) {
-          const lines = text.split(/\r?\n/);
-          for (let i = 0; i < lines.length; i++) {
-            const line = lines[i].trim();
-            if (!line) continue;
-            const parts = line.split("|");
-            if (parts.length < 2) continue;
-            const dateTime = parts[0].trim().split(/\s+/);
-            const date = dateTime[0];
-            const time = dateTime[1] || "";
-            const title = parts[1].trim();
-            const description = parts[2] ? parts[2].trim() : "";
-            if (date && title) parsed.push({ date: date, time: time, title: title, description: description });
-          }
-        }
-        if (!parsed.length) {
-          alert("Не удалось распознать события. Проверьте формат.");
-          return;
-        }
-        const existing = getEvents();
-        const merged = existing.concat(parsed);
-        saveEvents(merged);
+    async function loadSchedule() {
+      try {
+        const resp = await fetch(WORKER_URL + "/api/schedule");
+        const data = await resp.json();
+        scheduleEvents = parseScheduleText(data.text || "");
         renderCalendar();
-        alert("Загружено событий: " + parsed.length);
-        fileInput.value = "";
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById("clearScheduleBtn").addEventListener("click", function () {
-      if (confirm("Очистить весь календарь?")) {
-        saveEvents([]);
-        renderCalendar();
+      } catch (e) {
+        scheduleEvents = [];
       }
-    });
+    }
 
-    // ===== Навигация =====
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
     const burgerBtn = document.getElementById("burgerBtn");
@@ -927,7 +884,6 @@
       });
     });
 
-    // ===== Документы компании =====
     let allDocumentsText = "";
 
     async function loadAllDocuments() {
@@ -936,10 +892,6 @@
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || "Ошибка загрузки списка");
         const files = data.files || [];
-        if (!files.length) {
-          allDocumentsText = "";
-          return;
-        }
         const parts = [];
         for (let i = 0; i < files.length; i++) {
           try {
@@ -956,7 +908,6 @@
       }
     }
 
-    // ===== Вопрос к ИИ =====
     const questionEl = document.getElementById("question");
     const askBtn = document.getElementById("askBtn");
     const clearBtn = document.getElementById("clearBtn");
@@ -969,7 +920,8 @@
         answerEl.className = "err";
         return;
       }
-      if (!allDocumentsText.trim() && !getEvents().length) {
+      const events = getAllEvents();
+      if (!allDocumentsText.trim() && !events.length) {
         answerEl.textContent = "Нет данных: документы не загружены, календарь пуст.";
         answerEl.className = "err";
         return;
@@ -980,14 +932,13 @@
       answerEl.className = "";
 
       try {
-        const calendarEvents = getEvents();
         const resp = await fetch(WORKER_URL + "/api/ask", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             question: question,
             documentText: allDocumentsText,
-            calendarEvents: calendarEvents
+            calendarEvents: events
           }),
         });
 
@@ -1048,8 +999,8 @@
       answerEl.className = "muted";
     });
 
-    // ===== Инициализация =====
     renderCalendar();
+    loadSchedule();
     loadAllDocuments();
   </script>
 </body>
