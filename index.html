@@ -30,6 +30,7 @@
       color: var(--text);
       min-height: 100vh;
       background-color: #0d2116;
+      overflow-x: hidden;
     }
 
     body::before {
@@ -311,6 +312,20 @@
       min-height: 90px;
     }
 
+    .support-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .support-link-btn {
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      background: rgba(10, 26, 17, 0.85);
+      border: 1px dashed var(--border-strong);
+      color: var(--accent);
+    }
+
     /* ===== Календарь ===== */
     .calendar-header {
       display: flex;
@@ -340,9 +355,10 @@
 
     .calendar-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
       margin-top: 10px;
+      width: 100%;
     }
 
     .calendar-weekday {
@@ -352,9 +368,11 @@
       padding: 6px 0;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      min-width: 0;
     }
 
     .calendar-cell {
+      min-width: 0;
       min-height: 92px;
       border-radius: 14px;
       border: 1px solid var(--border);
@@ -365,6 +383,7 @@
       gap: 4px;
       cursor: pointer;
       transition: border-color 0.15s ease, background 0.15s ease;
+      overflow: hidden;
     }
 
     .calendar-cell:hover {
@@ -385,6 +404,7 @@
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--text);
+      flex-shrink: 0;
     }
 
     .cell-event {
@@ -398,9 +418,10 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      max-width: 100%;
     }
 
-    /* ===== Модалка ===== */
+    /* ===== Модалки ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -502,22 +523,6 @@
     }
 
     /* ===== Главная страница ===== */
-    .main-nav-buttons {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .main-nav-btn {
-      flex: 1 1 200px;
-      padding: 16px 22px;
-      border-radius: 18px;
-      font-size: 1.05rem;
-      background: linear-gradient(135deg, rgba(28, 74, 46, 0.95), rgba(18, 44, 28, 0.95));
-      border: 1px solid var(--border-strong);
-    }
-
     .dash-hero {
       position: relative;
       border-radius: 24px;
@@ -666,17 +671,27 @@
       font-size: 0.95rem;
     }
 
+    .section-title {
+      font-size: 1.1rem;
+      margin: 0 0 12px;
+    }
+
     @media (max-width: 640px) {
-      .calendar-cell { min-height: 74px; padding: 4px; }
-      .cell-event { font-size: 0.65rem; }
+      .calendar-cell { min-height: 64px; padding: 4px; border-radius: 10px; }
+      .cell-event { font-size: 0.6rem; padding: 2px 4px; }
+      .cell-day { font-size: 0.75rem; }
+      .calendar-weekday { font-size: 0.65rem; padding: 4px 0; }
       .dash-title { font-size: 1.3rem; }
       .dash-hero { min-height: 240px; }
     }
 
     @media (max-width: 520px) {
-      .page { padding: 18px 14px 40px; }
+      .page { padding: 18px 12px 40px; }
       .card { padding: 16px; border-radius: 20px; }
       button { padding: 11px 18px; }
+      .calendar-grid { gap: 4px; }
+      .calendar-cell { min-height: 56px; padding: 3px; }
+      .cell-event { font-size: 0.55rem; }
     }
   </style>
 </head>
@@ -696,7 +711,6 @@
       <button class="close-sidebar" id="closeSidebar" aria-label="Закрыть меню">×</button>
     </div>
     <button class="nav-item active" data-tab="home">Главная страница</button>
-    <button class="nav-item" data-tab="chat">Вопросы</button>
     <button class="nav-item" data-tab="calendar">Календарь событий</button>
     <div class="sidebar-footer">
       Корпоративный портал<br />© BatonCHIK Store
@@ -708,35 +722,32 @@
 
     <!-- Главная страница -->
     <section class="tab-content active" id="tab-home">
-      <div class="main-nav-buttons">
-        <button class="main-nav-btn" data-goto="chat">Вопросы к ИИ</button>
-        <button class="main-nav-btn" data-goto="calendar">Календарь событий</button>
-      </div>
 
       <div id="dashHeroWrap"></div>
 
       <div class="card" style="margin-top: 18px;">
-        <h2 style="font-size: 1.1rem;">Ближайшие события</h2>
+        <h2 class="section-title">Ближайшие события</h2>
         <div class="dash-list" id="dashList">
           <div class="empty-state">Событий пока нет.</div>
         </div>
       </div>
-    </section>
 
-    <!-- Вопросы -->
-    <section class="tab-content" id="tab-chat">
       <div class="card">
         <h2>Вопросы к ИИ-ассистенту</h2>
-      </div>
-
-      <div class="card">
         <textarea id="question" placeholder="Введите вопрос..."></textarea>
         <div class="row actions">
           <button id="askBtn">Спросить</button>
           <button id="clearBtn" type="button">Очистить</button>
         </div>
         <div id="answer" class="muted">Ответ появится здесь…</div>
+
+        <div class="support-row">
+          <button id="supportBtn" class="support-link-btn" type="button">
+            Не нашли то, что искали или появилась ошибка? Обратитесь в поддержку
+          </button>
+        </div>
       </div>
+
     </section>
 
     <!-- Календарь -->
@@ -789,6 +800,21 @@
       <div class="modal-actions">
         <button id="saveEventBtn" type="button">Добавить</button>
         <button id="cancelEventBtn" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка поддержки -->
+  <div class="modal-backdrop" id="supportModal">
+    <div class="modal">
+      <h3>Обращение в поддержку</h3>
+      <div class="field">
+        <label>Опишите проблему или вопрос</label>
+        <textarea id="supportMessage" placeholder="Напишите сообщение..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="sendSupportBtn" type="button">Отправить</button>
+        <button id="cancelSupportBtn" type="button">Отмена</button>
       </div>
     </div>
   </div>
@@ -1108,7 +1134,7 @@
       }
     }
 
-    // ===== Главная страница (слайдер 3 ближайших событий) =====
+    // ===== Главная страница =====
     let heroEvents = [];
     let heroIndex = 0;
     let heroTimer = null;
@@ -1167,12 +1193,12 @@
 
       hero.appendChild(content);
 
-      // Точки-индикаторы
       const dots = document.createElement("div");
       dots.className = "dash-dots";
-      for (let i = 0; i < Math.min(3, heroEvents.length); i++) {
+      const count = Math.min(3, heroEvents.length);
+      for (let i = 0; i < count; i++) {
         const dot = document.createElement("div");
-        dot.className = "dash-dot" + (i === (heroIndex % Math.min(3, heroEvents.length)) ? " active" : "");
+        dot.className = "dash-dot" + (i === (heroIndex % count) ? " active" : "");
         dots.appendChild(dot);
       }
       hero.appendChild(dots);
@@ -1268,6 +1294,7 @@
     closeSidebar.addEventListener("click", closeSidebarFn);
     overlay.addEventListener("click", closeSidebarFn);
 
+    const navItems = document.querySelectorAll(".nav-item");
     function activateTab(tab) {
       navItems.forEach(function (b) {
         if (b.getAttribute("data-tab") === tab) b.classList.add("active");
@@ -1280,17 +1307,10 @@
       if (target) target.classList.add("active");
     }
 
-    const navItems = document.querySelectorAll(".nav-item");
     navItems.forEach(function (btn) {
       btn.addEventListener("click", function () {
         activateTab(btn.getAttribute("data-tab"));
         closeSidebarFn();
-      });
-    });
-
-    document.querySelectorAll(".main-nav-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        activateTab(btn.getAttribute("data-goto"));
       });
     });
 
@@ -1409,6 +1429,69 @@
       questionEl.value = "";
       answerEl.textContent = "Ответ появится здесь…";
       answerEl.className = "muted";
+    });
+
+    // ===== Поддержка через Worker (токен хранится в Worker Secret) =====
+    const supportModal = document.getElementById("supportModal");
+    const supportBtn = document.getElementById("supportBtn");
+    const supportMessage = document.getElementById("supportMessage");
+    const sendSupportBtn = document.getElementById("sendSupportBtn");
+    const cancelSupportBtn = document.getElementById("cancelSupportBtn");
+
+    supportBtn.addEventListener("click", function () {
+      supportMessage.value = "";
+      supportModal.classList.add("visible");
+      supportMessage.focus();
+    });
+
+    cancelSupportBtn.addEventListener("click", function () {
+      supportModal.classList.remove("visible");
+    });
+
+    sendSupportBtn.addEventListener("click", async function () {
+      const text = supportMessage.value.trim();
+      if (!text) {
+        alert("Введите сообщение.");
+        return;
+      }
+
+      sendSupportBtn.disabled = true;
+      sendSupportBtn.textContent = "Отправка...";
+
+      try {
+        const lastQuestion = questionEl.value.trim();
+        const lastAnswer = answerEl.textContent.trim();
+
+        let contextText = "";
+        if (lastQuestion) contextText += "Последний вопрос: " + lastQuestion + "\n";
+        if (lastAnswer && lastAnswer !== "Ответ появится здесь…") {
+          contextText += "Последний ответ: " + lastAnswer.slice(0, 1500) + "\n";
+        }
+        contextText += "Страница: " + window.location.href + "\n";
+        contextText += "Браузер: " + (navigator.userAgent || "").slice(0, 200);
+
+        const resp = await fetch(WORKER_URL + "/api/support", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            context: contextText
+          })
+        });
+
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.error || "Ошибка отправки");
+        }
+
+        alert("Сообщение отправлено в поддержку. Спасибо!");
+        supportModal.classList.remove("visible");
+      } catch (e) {
+        alert("Не удалось отправить сообщение: " + e.message);
+      } finally {
+        sendSupportBtn.disabled = false;
+        sendSupportBtn.textContent = "Отправить";
+      }
     });
 
     renderCalendar();
