@@ -6,10 +6,10 @@
   <title>Чат по документу из репозитория</title>
   <style>
     :root {
-      --pill-bg: rgba(34, 68, 46, 0.20);        /* прозрачнее на 15% (было 0.35) */
-      --pill-border: rgba(214, 196, 160, 0.40); /* бежевая обводка */
-      --pill-text: #f6f0e2;
-      --pill-placeholder: rgba(246, 240, 226, 0.60);
+      --pill-bg: rgba(14, 34, 22, 0.95);         /* почти чёрный тёмно-зелёный, прозрачность 5% */
+      --pill-border: rgba(214, 196, 160, 0.55);  /* бежевая обводка */
+      --pill-text: #f4efe3;
+      --pill-placeholder: rgba(244, 239, 227, 0.55);
     }
 
     * { box-sizing: border-box; }
@@ -22,7 +22,7 @@
 
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--pill-text);
 
       background-image: url("IMG_20261219_131053_252.jpg");
@@ -34,25 +34,16 @@
       position: relative;
     }
 
-    /* Фон затемнён на 30% */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: rgba(16, 24, 18, 0.30);
-      pointer-events: none;
-      z-index: 0;
-    }
-
+    /* Фон без затемнения — как был изначально */
     .page {
       position: relative;
       z-index: 1;
-      max-width: 860px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 24px 16px 40px;
+      padding: 28px 18px 48px;
     }
 
-    /* Таблетки */
+    /* Увеличенные таблетки */
     .pill,
     h1,
     select,
@@ -60,17 +51,17 @@
     button,
     #answer {
       background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
+      border: 1.5px solid var(--pill-border);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
     }
 
     h1 {
       display: inline-block;
-      margin: 0 0 18px;
-      padding: 10px 22px;
-      font-size: 1.25rem;
+      margin: 0 0 22px;
+      padding: 14px 28px;
+      font-size: 1.6rem;
       font-weight: 700;
       letter-spacing: 0.02em;
       color: var(--pill-text);
@@ -80,24 +71,25 @@
 
     .row {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     select {
-      padding: 10px 18px;
+      padding: 14px 24px;
       border-radius: 999px;
       font: inherit;
-      min-width: 260px;
+      font-size: 1.05rem;
+      min-width: 300px;
       color: var(--pill-text);
       outline: none;
       cursor: pointer;
     }
 
     select option {
-      background: #2b4a36;
-      color: #f6f0e2;
+      background: #0e2216;
+      color: #f4efe3;
     }
 
     select:focus {
@@ -106,12 +98,13 @@
 
     textarea {
       width: 100%;
-      min-height: 96px;
-      margin-top: 14px;
-      padding: 16px 20px;
-      border-radius: 26px;
+      min-height: 120px;
+      margin-top: 16px;
+      padding: 20px 24px;
+      border-radius: 28px;
       color: var(--pill-text);
       font: inherit;
+      font-size: 1.05rem;
       resize: vertical;
       outline: none;
     }
@@ -125,42 +118,44 @@
     }
 
     button {
-      padding: 10px 20px;
+      padding: 14px 26px;
       border-radius: 999px;
       color: var(--pill-text);
       font: inherit;
+      font-size: 1.05rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.2s ease;
+      transition: transform 0.12s ease, filter 0.2s ease;
     }
 
     button:hover:not(:disabled) {
-      background: rgba(34, 68, 46, 0.30);
+      filter: brightness(1.15);
       transform: translateY(-1px);
     }
 
     button:disabled {
-      opacity: 0.5;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     #askBtn {
-      background: rgba(42, 84, 56, 0.28);
-      border-color: rgba(214, 196, 160, 0.55);
+      background: rgba(18, 44, 28, 0.95);
+      border-color: rgba(214, 196, 160, 0.75);
     }
 
     #answer {
       white-space: pre-wrap;
-      margin-top: 16px;
-      padding: 18px 22px;
-      border-radius: 26px;
+      margin-top: 18px;
+      padding: 22px 26px;
+      border-radius: 28px;
       color: var(--pill-text);
-      min-height: 72px;
+      font-size: 1.05rem;
+      min-height: 90px;
     }
 
     .muted {
-      opacity: 0.8;
-      font-size: 0.95rem;
+      opacity: 0.85;
+      font-size: 1rem;
     }
 
     .err {
@@ -168,9 +163,11 @@
     }
 
     @media (max-width: 520px) {
-      .page { padding: 16px 12px 32px; }
+      .page { padding: 18px 14px 36px; }
       select { min-width: 100%; }
-      h1 { font-size: 1.1rem; padding: 8px 18px; }
+      h1 { font-size: 1.3rem; padding: 12px 22px; }
+      button { padding: 12px 22px; }
+      textarea { padding: 16px 18px; }
     }
   </style>
 </head>
@@ -188,7 +185,7 @@
 
     <textarea id="question" placeholder="Введите вопрос по выбранному документу..."></textarea>
 
-    <div class="row" style="margin-top: 12px;">
+    <div class="row" style="margin-top: 14px;">
       <button id="askBtn" disabled>Спросить</button>
       <button id="clearBtn" type="button">Очистить</button>
     </div>
