@@ -18,23 +18,29 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
+      background-color: #1a2a20; /* запасной цвет в тон фону */
     }
 
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       line-height: 1.55;
       color: var(--pill-text);
+      position: relative;
+      overflow-x: hidden;
+    }
 
+    /* Фон на весь экран, растянут без чёрных полос */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
       background-image: url("IMG_20261219_131053_252.jpg");
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      background-attachment: fixed;
-
-      position: relative;
+      z-index: -1;
     }
 
-    /* Фон без затемнения — как был изначально */
     .page {
       position: relative;
       z-index: 1;
@@ -43,7 +49,6 @@
       padding: 28px 18px 48px;
     }
 
-    /* Увеличенные таблетки */
     .pill,
     h1,
     select,
