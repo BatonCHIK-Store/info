@@ -21,7 +21,7 @@
       border-radius: 10px;
       border: 1px solid #8884;
       font: inherit;
-      min-width: 240px;
+      min-width: 260px;
     }
     textarea {
       width: 100%;
@@ -98,7 +98,7 @@
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || "Ошибка загрузки");
         if (!data.files || data.files.length === 0) {
-          fileSelect.innerHTML = "<option value=''>Нет .txt файлов в docs/</option>";
+          fileSelect.innerHTML = "<option value=''>Нет .txt файлов в репозитории</option>";
           return;
         }
         fileSelect.innerHTML = "";
@@ -124,6 +124,7 @@
       documentText = "";
       askBtn.disabled = true;
       fileInfo.textContent = "";
+      fileInfo.className = "muted";
       if (!name) return;
       fileInfo.textContent = "Загрузка файла...";
       try {
