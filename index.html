@@ -33,6 +33,7 @@
       overflow-x: hidden;
     }
 
+    /* Фон на десктопе — картинка из корня */
     body::before {
       content: "";
       position: fixed;
@@ -51,6 +52,25 @@
       inset: 0;
       background: rgba(7, 18, 12, 0.22);
       z-index: -1;
+    }
+
+    /* Переливающийся тёмно-зелёный фон на телефоне */
+    @media (max-width: 768px) {
+      body {
+        background: linear-gradient(135deg, #06140d, #0f2d1c, #071a10, #123622);
+        background-size: 400% 400%;
+        animation: bgFlow 12s ease infinite;
+      }
+      body::before,
+      body::after {
+        display: none;
+      }
+    }
+
+    @keyframes bgFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     .topbar {
@@ -72,18 +92,19 @@
       height: 42px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(18, 44, 28, 0.92);
+      background: rgba(18, 44, 28, 0.78);
       color: var(--text);
       font-size: 1.3rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .burger:hover {
       border-color: var(--border-strong);
-      background: rgba(22, 52, 34, 0.96);
+      background: rgba(22, 52, 34, 0.88);
     }
 
     .brand {
@@ -261,7 +282,7 @@
       padding: 12px 22px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(18, 44, 28, 0.95);
+      background: rgba(18, 44, 28, 0.78);
       color: var(--text);
       font: inherit;
       font-size: 0.98rem;
@@ -271,7 +292,7 @@
     }
 
     button:hover:not(:disabled) {
-      background: rgba(22, 52, 34, 0.96);
+      background: rgba(22, 52, 34, 0.88);
       border-color: var(--border-strong);
       transform: translateY(-1px);
     }
@@ -282,12 +303,12 @@
     }
 
     #askBtn {
-      background: linear-gradient(135deg, #1c4a2e, #123522);
+      background: linear-gradient(135deg, rgba(28, 74, 46, 0.82), rgba(18, 53, 34, 0.82));
       border-color: var(--border-strong);
     }
 
     #askBtn:hover:not(:disabled) {
-      background: linear-gradient(135deg, #235c39, #17422a);
+      background: linear-gradient(135deg, rgba(35, 92, 57, 0.9), rgba(23, 66, 42, 0.9));
     }
 
     .row {
@@ -312,6 +333,11 @@
       min-height: 90px;
     }
 
+    #answer a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
     .support-row {
       margin-top: 14px;
       display: flex;
@@ -321,205 +347,9 @@
     .support-link-btn {
       padding: 10px 18px;
       font-size: 0.92rem;
-      background: rgba(10, 26, 17, 0.85);
+      background: rgba(10, 26, 17, 0.78);
       border: 1px dashed var(--border-strong);
       color: var(--accent);
-    }
-
-    /* ===== Календарь ===== */
-    .calendar-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .calendar-month {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .calendar-nav {
-      display: flex;
-      gap: 8px;
-    }
-
-    .cal-btn {
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-    }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-      margin-top: 10px;
-      width: 100%;
-    }
-
-    .calendar-weekday {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      padding: 6px 0;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      min-width: 0;
-    }
-
-    .calendar-cell {
-      min-width: 0;
-      min-height: 92px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(8, 20, 13, 0.65);
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-      overflow: hidden;
-    }
-
-    .calendar-cell:hover {
-      border-color: var(--border-strong);
-      background: rgba(14, 34, 22, 0.85);
-    }
-
-    .calendar-cell.other-month {
-      opacity: 0.4;
-    }
-
-    .calendar-cell.today {
-      border-color: var(--accent);
-      box-shadow: inset 0 0 0 1px var(--accent);
-    }
-
-    .cell-day {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text);
-      flex-shrink: 0;
-    }
-
-    .cell-event {
-      font-size: 0.72rem;
-      line-height: 1.2;
-      padding: 3px 6px;
-      border-radius: 8px;
-      background: rgba(28, 74, 46, 0.85);
-      border: 1px solid var(--border);
-      color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 100%;
-    }
-
-    /* ===== Модалки ===== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.visible {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 520px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: #0d2116;
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal h3 {
-      margin: 0 0 12px;
-      font-size: 1.1rem;
-    }
-
-    .modal .field {
-      margin-bottom: 12px;
-    }
-
-    .modal .field label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .modal input[type="file"] {
-      color: var(--text);
-      width: 100%;
-      padding: 8px 0;
-    }
-
-    .modal .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-
-    .modal .modal-actions button {
-      flex: 1 1 auto;
-    }
-
-    .events-day-modal {
-      margin-top: 12px;
-    }
-
-    .events-day-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(8, 20, 13, 0.75);
-      margin-bottom: 8px;
-    }
-
-    .events-day-item .info {
-      font-size: 0.95rem;
-      flex: 1 1 auto;
-    }
-
-    .events-day-item .thumb {
-      width: 46px;
-      height: 46px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .events-day-item .del {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--error);
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      border-radius: 999px;
-      flex-shrink: 0;
     }
 
     /* ===== Карусель на главной ===== */
@@ -528,13 +358,12 @@
       border-radius: 24px;
       overflow: hidden;
       border: 1px solid var(--border);
-      min-height: 320px;
+      min-height: 340px;
       display: flex;
       align-items: flex-end;
       background: rgba(8, 20, 13, 0.85);
       margin-bottom: 18px;
       box-shadow: 0 16px 46px rgba(0, 0, 0, 0.45);
-      transition: opacity 0.4s ease;
     }
 
     .dash-hero-bg {
@@ -545,7 +374,6 @@
       opacity: 0.95;
       filter: brightness(1.1) contrast(1.05) saturate(1.12);
       z-index: 0;
-      transition: opacity 0.4s ease;
     }
 
     .dash-hero::after {
@@ -610,27 +438,88 @@
       font-size: 0.95rem;
     }
 
-    .section-title {
-      font-size: 1.1rem;
+    /* ===== Модалка поддержки ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #0d2116;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h3 {
       margin: 0 0 12px;
+      font-size: 1.1rem;
+    }
+
+    .modal .field {
+      margin-bottom: 12px;
+    }
+
+    .modal .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .modal .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .modal .modal-actions button {
+      flex: 1 1 auto;
+    }
+
+    /* ===== Google Календарь iframe ===== */
+    .calendar-wrap {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .calendar-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 70vh;
+      min-height: 500px;
+      border: 0;
     }
 
     @media (max-width: 640px) {
-      .calendar-cell { min-height: 64px; padding: 4px; border-radius: 10px; }
-      .cell-event { font-size: 0.6rem; padding: 2px 4px; }
-      .cell-day { font-size: 0.75rem; }
-      .calendar-weekday { font-size: 0.65rem; padding: 4px 0; }
       .dash-title { font-size: 1.3rem; }
       .dash-hero { min-height: 240px; }
+      .calendar-wrap iframe { height: 60vh; min-height: 400px; }
     }
 
     @media (max-width: 520px) {
       .page { padding: 18px 12px 40px; }
       .card { padding: 16px; border-radius: 20px; }
       button { padding: 11px 18px; }
-      .calendar-grid { gap: 4px; }
-      .calendar-cell { min-height: 56px; padding: 3px; }
-      .cell-event { font-size: 0.55rem; }
     }
   </style>
 </head>
@@ -661,7 +550,6 @@
 
     <!-- Главная страница -->
     <section class="tab-content active" id="tab-home">
-
       <div id="dashHeroWrap"></div>
 
       <div class="card">
@@ -679,62 +567,25 @@
           </button>
         </div>
       </div>
-
     </section>
 
     <!-- Календарь -->
     <section class="tab-content" id="tab-calendar">
       <div class="card">
-        <div class="calendar-header">
-          <div class="calendar-month" id="calendarMonth">—</div>
-          <div class="calendar-nav">
-            <button class="cal-btn" id="prevMonth">←</button>
-            <button class="cal-btn" id="nextMonth">→</button>
-          </div>
+        <h2>Календарь событий</h2>
+        <div class="calendar-wrap">
+          <iframe
+            src="https://calendar.google.com/calendar/embed?src=b9c4aaef971836037d78d8b2e711fc7338615443e56e3e68f707acf90913df6b%40group.calendar.google.com&ctz=Europe%2FMoscow"
+            style="border: 0"
+            width="100%"
+            height="600"
+            frameborder="0"
+            scrolling="no"></iframe>
         </div>
-
-        <div class="calendar-grid" id="calendarGrid"></div>
-        <p class="muted" style="margin-top: 14px;">
-          Расписание подгружается автоматически из <code>schedule.txt</code> в корне репозитория.
-          Нажмите на любой день, чтобы добавить событие или прикрепить к нему фото.
-        </p>
       </div>
     </section>
 
   </main>
-
-  <!-- Модалка дня -->
-  <div class="modal-backdrop" id="eventModal">
-    <div class="modal">
-      <h3 id="modalTitle">События дня</h3>
-      <div class="events-day-modal" id="dayEventsList"></div>
-
-      <div class="field">
-        <label>Дата</label>
-        <input type="date" id="eventDate" />
-      </div>
-      <div class="field">
-        <label>Время (необязательно)</label>
-        <input type="time" id="eventTime" />
-      </div>
-      <div class="field">
-        <label>Название</label>
-        <input type="text" id="eventTitle" placeholder="Например, совещание" />
-      </div>
-      <div class="field">
-        <label>Описание (необязательно)</label>
-        <input type="text" id="eventDesc" placeholder="Подробности" />
-      </div>
-      <div class="field">
-        <label>Фото события (необязательно)</label>
-        <input type="file" id="eventPhoto" accept="image/*" />
-      </div>
-      <div class="modal-actions">
-        <button id="saveEventBtn" type="button">Добавить</button>
-        <button id="cancelEventBtn" type="button">Закрыть</button>
-      </div>
-    </div>
-  </div>
 
   <!-- Модалка поддержки -->
   <div class="modal-backdrop" id="supportModal">
@@ -753,443 +604,6 @@
 
   <script>
     const WORKER_URL = "https://doc-chat-api.anas2013tatar.workers.dev";
-
-    const LOCAL_KEY = "batonchik_local_events";
-    let scheduleEvents = [];
-
-    function getLocalEvents() {
-      try {
-        const raw = localStorage.getItem(LOCAL_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveLocalEvents(events) {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(events));
-    }
-
-    function getAllEvents() {
-      return scheduleEvents.concat(getLocalEvents());
-    }
-
-    function pad2(n) {
-      return String(n).padStart(2, "0");
-    }
-
-    function normalizeTime(raw) {
-      if (!raw) return "";
-      const parts = raw.split(":");
-      if (parts.length < 2) return "";
-      const hh = parseInt(parts[0], 10);
-      const mm = parseInt(parts[1], 10);
-      if (isNaN(hh) || isNaN(mm)) return "";
-      return pad2(hh) + ":" + pad2(mm);
-    }
-
-    function parseScheduleText(text) {
-      const result = [];
-      if (!text) return result;
-      const trimmed = text.trim();
-      if (!trimmed) return result;
-
-      try {
-        const json = JSON.parse(trimmed);
-        if (Array.isArray(json)) {
-          for (let i = 0; i < json.length; i++) {
-            const x = json[i];
-            if (x && x.date && x.title) {
-              result.push({
-                date: String(x.date).trim(),
-                time: normalizeTime(x.time ? String(x.time) : ""),
-                title: String(x.title).trim(),
-                description: x.description ? String(x.description).trim() : "",
-                photo: x.photo ? String(x.photo).trim() : ""
-              });
-            }
-          }
-          return result;
-        }
-      } catch (e) {}
-
-      const lines = trimmed.split(/\r?\n/);
-      for (let i = 0; i < lines.length; i++) {
-        let line = lines[i].trim();
-        if (!line) continue;
-        line = line.replace(/[\u200B-\u200D\uFEFF]/g, "");
-
-        const parts = line.split("|");
-        if (parts.length < 2) continue;
-
-        const first = parts[0].trim();
-        const tokens = first.split(/\s+/);
-        if (tokens.length === 0) continue;
-
-        const date = tokens[0].trim();
-        const timeRaw = tokens[1] ? tokens[1].trim() : "";
-        const time = normalizeTime(timeRaw);
-        const title = parts[1].trim();
-        const description = parts[2] ? parts[2].trim() : "";
-        const photo = parts[3] ? parts[3].trim() : "";
-
-        if (date && title) {
-          result.push({
-            date: date,
-            time: time,
-            title: title,
-            description: description,
-            photo: photo
-          });
-        }
-      }
-      return result;
-    }
-
-    let currentDate = new Date();
-
-    function formatDate(y, m, d) {
-      return y + "-" + pad2(m + 1) + "-" + pad2(d);
-    }
-
-    function renderCalendar() {
-      const grid = document.getElementById("calendarGrid");
-      const monthLabel = document.getElementById("calendarMonth");
-      const year = currentDate.getFullYear();
-      const month = currentDate.getMonth();
-
-      const monthNames = [
-        "Январь","Февраль","Март","Апрель","Май","Июнь",
-        "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
-      ];
-      monthLabel.textContent = monthNames[month] + " " + year;
-
-      const weekdays = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
-      grid.innerHTML = "";
-      weekdays.forEach(function (wd) {
-        const el = document.createElement("div");
-        el.className = "calendar-weekday";
-        el.textContent = wd;
-        grid.appendChild(el);
-      });
-
-      const firstDay = new Date(year, month, 1);
-      let startDay = firstDay.getDay();
-      startDay = (startDay === 0) ? 6 : startDay - 1;
-
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const prevMonthDays = new Date(year, month, 0).getDate();
-
-      const today = new Date();
-      const todayStr = formatDate(today.getFullYear(), today.getMonth(), today.getDate());
-
-      const events = getAllEvents();
-
-      for (let i = 0; i < startDay; i++) {
-        const d = prevMonthDays - startDay + i + 1;
-        grid.appendChild(createCell(year, month - 1, d, true, events, todayStr));
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        grid.appendChild(createCell(year, month, d, false, events, todayStr));
-      }
-
-      const totalCells = startDay + daysInMonth;
-      const remaining = (7 - (totalCells % 7)) % 7;
-      for (let d = 1; d <= remaining; d++) {
-        grid.appendChild(createCell(year, month + 1, d, true, events, todayStr));
-      }
-    }
-
-    function createCell(year, month, day, isOtherMonth, events, todayStr) {
-      const cell = document.createElement("div");
-      cell.className = "calendar-cell";
-      if (isOtherMonth) cell.classList.add("other-month");
-
-      const dateObj = new Date(year, month, day);
-      const y = dateObj.getFullYear();
-      const m = dateObj.getMonth();
-      const d = dateObj.getDate();
-      const dateStr = formatDate(y, m, d);
-
-      if (dateStr === todayStr) cell.classList.add("today");
-
-      const dayEl = document.createElement("div");
-      dayEl.className = "cell-day";
-      dayEl.textContent = day;
-      cell.appendChild(dayEl);
-
-      const dayEvents = events.filter(function (ev) { return ev.date === dateStr; });
-      dayEvents.slice(0, 2).forEach(function (ev) {
-        const evEl = document.createElement("div");
-        evEl.className = "cell-event";
-        evEl.textContent = (ev.time ? ev.time + " " : "") + ev.title;
-        evEl.title = (ev.time ? ev.time + " " : "") + ev.title + (ev.description ? " — " + ev.description : "");
-        cell.appendChild(evEl);
-      });
-      if (dayEvents.length > 2) {
-        const more = document.createElement("div");
-        more.className = "cell-event";
-        more.textContent = "+ ещё " + (dayEvents.length - 2);
-        cell.appendChild(more);
-      }
-
-      cell.addEventListener("click", function () {
-        openEventModal(dateStr);
-      });
-
-      return cell;
-    }
-
-    document.getElementById("prevMonth").addEventListener("click", function () {
-      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
-      renderCalendar();
-    });
-    document.getElementById("nextMonth").addEventListener("click", function () {
-      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
-      renderCalendar();
-    });
-
-    // ===== Модалка дня =====
-    const eventModal = document.getElementById("eventModal");
-    const modalTitle = document.getElementById("modalTitle");
-    const dayEventsList = document.getElementById("dayEventsList");
-    const eventDateInput = document.getElementById("eventDate");
-    const eventTimeInput = document.getElementById("eventTime");
-    const eventTitleInput = document.getElementById("eventTitle");
-    const eventDescInput = document.getElementById("eventDesc");
-    const eventPhotoInput = document.getElementById("eventPhoto");
-
-    let pendingPhotoDataUrl = "";
-
-    eventPhotoInput.addEventListener("change", function () {
-      const file = eventPhotoInput.files[0];
-      if (!file) {
-        pendingPhotoDataUrl = "";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        pendingPhotoDataUrl = String(e.target.result || "");
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function resolvePhotoUrl(photo) {
-      if (!photo) return "";
-      if (photo.startsWith("data:") || photo.startsWith("http")) return photo;
-      return photo;
-    }
-
-    function renderDayEvents(dateStr) {
-      dayEventsList.innerHTML = "";
-      const events = getAllEvents();
-      const dayEvents = events.filter(function (ev) { return ev.date === dateStr; });
-      if (!dayEvents.length) {
-        const empty = document.createElement("div");
-        empty.className = "muted";
-        empty.textContent = "На этот день событий пока нет.";
-        dayEventsList.appendChild(empty);
-        return;
-      }
-      dayEvents.forEach(function (ev) {
-        const item = document.createElement("div");
-        item.className = "events-day-item";
-
-        const info = document.createElement("div");
-        info.className = "info";
-        info.textContent = (ev.time ? ev.time + " — " : "") + ev.title + (ev.description ? " (" + ev.description + ")" : "");
-        item.appendChild(info);
-
-        if (ev.photo) {
-          const img = document.createElement("img");
-          img.className = "thumb";
-          img.src = resolvePhotoUrl(ev.photo);
-          img.alt = "";
-          item.appendChild(img);
-        }
-
-        const del = document.createElement("button");
-        del.className = "del";
-        del.type = "button";
-        del.textContent = "Удалить";
-        del.addEventListener("click", function () {
-          const local = getLocalEvents();
-          const idx = local.findIndex(function (x) {
-            return x.date === ev.date && x.time === ev.time && x.title === ev.title && (x.description || "") === (ev.description || "");
-          });
-          if (idx !== -1) {
-            local.splice(idx, 1);
-            saveLocalEvents(local);
-            renderCalendar();
-            renderDayEvents(dateStr);
-            renderHome();
-          }
-        });
-
-        item.appendChild(del);
-        dayEventsList.appendChild(item);
-      });
-    }
-
-    function openEventModal(dateStr) {
-      modalTitle.textContent = "События на " + dateStr;
-      eventDateInput.value = dateStr || "";
-      eventTimeInput.value = "";
-      eventTitleInput.value = "";
-      eventDescInput.value = "";
-      eventPhotoInput.value = "";
-      pendingPhotoDataUrl = "";
-      renderDayEvents(dateStr);
-      eventModal.classList.add("visible");
-      eventTitleInput.focus();
-    }
-
-    document.getElementById("cancelEventBtn").addEventListener("click", function () {
-      eventModal.classList.remove("visible");
-    });
-
-    document.getElementById("saveEventBtn").addEventListener("click", function () {
-      const date = eventDateInput.value;
-      const time = eventTimeInput.value;
-      const title = eventTitleInput.value.trim();
-      const description = eventDescInput.value.trim();
-
-      if (!date || !title) {
-        alert("Укажите дату и название события.");
-        return;
-      }
-
-      const local = getLocalEvents();
-      local.push({
-        date: date,
-        time: time,
-        title: title,
-        description: description,
-        photo: pendingPhotoDataUrl || ""
-      });
-      saveLocalEvents(local);
-      renderCalendar();
-      renderDayEvents(date);
-      renderHome();
-      eventTitleInput.value = "";
-      eventDescInput.value = "";
-      eventTimeInput.value = "";
-      eventPhotoInput.value = "";
-      pendingPhotoDataUrl = "";
-    });
-
-    // ===== Загрузка расписания =====
-    async function loadSchedule() {
-      try {
-        const resp = await fetch(WORKER_URL + "/api/schedule");
-        const data = await resp.json();
-        scheduleEvents = parseScheduleText(data.text || "");
-        renderCalendar();
-        renderHome();
-      } catch (e) {
-        scheduleEvents = [];
-      }
-    }
-
-    // ===== Главная страница (карусель 3 ближайших) =====
-    let heroEvents = [];
-    let heroIndex = 0;
-    let heroTimer = null;
-
-    function getEventDateTime(ev) {
-      const dateParts = ev.date.split("-");
-      const y = parseInt(dateParts[0], 10) || 1970;
-      const m = (parseInt(dateParts[1], 10) || 1) - 1;
-      const d = parseInt(dateParts[2], 10) || 1;
-      let hh = 0;
-      let mm = 0;
-      if (ev.time) {
-        const t = ev.time.split(":");
-        hh = parseInt(t[0], 10) || 0;
-        mm = parseInt(t[1], 10) || 0;
-      }
-      return new Date(y, m, d, hh, mm, 0);
-    }
-
-    function drawHero() {
-      const heroWrap = document.getElementById("dashHeroWrap");
-      if (!heroEvents.length) {
-        heroWrap.innerHTML = '<div class="card"><div class="empty-state">Ближайших событий пока нет.</div></div>';
-        return;
-      }
-
-      const count = Math.min(3, heroEvents.length);
-      const ev = heroEvents[heroIndex % count];
-
-      const hero = document.createElement("div");
-      hero.className = "dash-hero";
-
-      if (ev.photo) {
-        const bg = document.createElement("div");
-        bg.className = "dash-hero-bg";
-        bg.style.backgroundImage = "url('" + resolvePhotoUrl(ev.photo) + "')";
-        hero.appendChild(bg);
-      }
-
-      const content = document.createElement("div");
-      content.className = "dash-hero-content";
-
-      const label = document.createElement("div");
-      label.className = "dash-label";
-      label.textContent = "Ближайшее мероприятие";
-      content.appendChild(label);
-
-      const title = document.createElement("div");
-      title.className = "dash-title";
-      title.textContent = ev.title;
-      content.appendChild(title);
-
-      const meta = document.createElement("div");
-      meta.className = "dash-meta";
-      meta.textContent = ev.date + (ev.time ? " в " + ev.time : "") + (ev.description ? " — " + ev.description : "");
-      content.appendChild(meta);
-
-      hero.appendChild(content);
-
-      const dots = document.createElement("div");
-      dots.className = "dash-dots";
-      for (let i = 0; i < count; i++) {
-        const dot = document.createElement("div");
-        dot.className = "dash-dot" + (i === (heroIndex % count) ? " active" : "");
-        dots.appendChild(dot);
-      }
-      hero.appendChild(dots);
-
-      heroWrap.innerHTML = "";
-      heroWrap.appendChild(hero);
-    }
-
-    function startHeroRotation() {
-      if (heroTimer) {
-        clearInterval(heroTimer);
-        heroTimer = null;
-      }
-      if (heroEvents.length <= 1) return;
-      heroTimer = setInterval(function () {
-        const count = Math.min(3, heroEvents.length);
-        heroIndex = (heroIndex + 1) % count;
-        drawHero();
-      }, 5000);
-    }
-
-    function renderHome() {
-      const now = new Date();
-      const all = getAllEvents()
-        .map(function (ev) { return Object.assign({}, ev, { _dt: getEventDateTime(ev) }); })
-        .filter(function (ev) { return ev._dt.getTime() >= now.getTime() - 12 * 3600 * 1000; })
-        .sort(function (a, b) { return a._dt.getTime() - b._dt.getTime(); });
-
-      heroEvents = all.slice(0, 3);
-      heroIndex = 0;
-      drawHero();
-      startHeroRotation();
-    }
 
     // ===== Навигация =====
     const sidebar = document.getElementById("sidebar");
@@ -1230,8 +644,8 @@
       });
     });
 
-    // ===== Документы =====
-    let allDocumentsText = "";
+    // ===== Загрузка документов с Google Диска =====
+    let allDocuments = []; // [{name, text, webViewLink}]
 
     async function loadAllDocuments() {
       try {
@@ -1239,20 +653,137 @@
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || "Ошибка загрузки списка");
         const files = data.files || [];
-        const parts = [];
+        const docs = [];
         for (let i = 0; i < files.length; i++) {
           try {
-            const fileResp = await fetch(WORKER_URL + "/api/file?name=" + encodeURIComponent(files[i]));
+            const fileResp = await fetch(WORKER_URL + "/api/file?id=" + encodeURIComponent(files[i].id));
             const fileData = await fileResp.json();
             if (fileResp.ok && fileData.text) {
-              parts.push("=== " + files[i] + " ===\n" + fileData.text);
+              docs.push({
+                name: files[i].name,
+                text: fileData.text,
+                webViewLink: files[i].webViewLink || ""
+              });
             }
           } catch (e) {}
         }
-        allDocumentsText = parts.join("\n\n");
+        allDocuments = docs;
       } catch (e) {
-        allDocumentsText = "";
+        allDocuments = [];
       }
+    }
+
+    // ===== Календарь (события из Worker / ICS) =====
+    let calendarEvents = [];
+
+    async function loadCalendar() {
+      try {
+        const resp = await fetch(WORKER_URL + "/api/calendar");
+        const data = await resp.json();
+        calendarEvents = data.events || [];
+        renderHome();
+      } catch (e) {
+        calendarEvents = [];
+        renderHome();
+      }
+    }
+
+    // ===== Карусель 3 ближайших =====
+    let heroEvents = [];
+    let heroIndex = 0;
+    let heroTimer = null;
+
+    function getEventDateTime(ev) {
+      const dateParts = (ev.date || "").split("-");
+      const y = parseInt(dateParts[0], 10) || 1970;
+      const m = (parseInt(dateParts[1], 10) || 1) - 1;
+      const d = parseInt(dateParts[2], 10) || 1;
+      let hh = 0, mm = 0;
+      if (ev.time) {
+        const t = ev.time.split(":");
+        hh = parseInt(t[0], 10) || 0;
+        mm = parseInt(t[1], 10) || 0;
+      }
+      return new Date(y, m, d, hh, mm, 0);
+    }
+
+    function drawHero() {
+      const heroWrap = document.getElementById("dashHeroWrap");
+      if (!heroEvents.length) {
+        heroWrap.innerHTML = '<div class="card"><div class="empty-state">Ближайших событий пока нет.</div></div>';
+        return;
+      }
+
+      const count = Math.min(3, heroEvents.length);
+      const ev = heroEvents[heroIndex % count];
+
+      const hero = document.createElement("div");
+      hero.className = "dash-hero";
+
+      if (ev.photo) {
+        const bg = document.createElement("div");
+        bg.className = "dash-hero-bg";
+        bg.style.backgroundImage = "url('" + ev.photo + "')";
+        hero.appendChild(bg);
+      }
+
+      const content = document.createElement("div");
+      content.className = "dash-hero-content";
+
+      const label = document.createElement("div");
+      label.className = "dash-label";
+      label.textContent = "Ближайшее мероприятие";
+      content.appendChild(label);
+
+      const title = document.createElement("div");
+      title.className = "dash-title";
+      title.textContent = ev.title || "Событие";
+      content.appendChild(title);
+
+      const meta = document.createElement("div");
+      meta.className = "dash-meta";
+      meta.textContent = (ev.date || "") + (ev.time ? " в " + ev.time : "") + (ev.description ? " — " + ev.description : "");
+      content.appendChild(meta);
+
+      hero.appendChild(content);
+
+      const dots = document.createElement("div");
+      dots.className = "dash-dots";
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement("div");
+        dot.className = "dash-dot" + (i === (heroIndex % count) ? " active" : "");
+        dots.appendChild(dot);
+      }
+      hero.appendChild(dots);
+
+      heroWrap.innerHTML = "";
+      heroWrap.appendChild(hero);
+    }
+
+    function startHeroRotation() {
+      if (heroTimer) {
+        clearInterval(heroTimer);
+        heroTimer = null;
+      }
+      if (heroEvents.length <= 1) return;
+      heroTimer = setInterval(function () {
+        const count = Math.min(3, heroEvents.length);
+        heroIndex = (heroIndex + 1) % count;
+        drawHero();
+      }, 5000);
+    }
+
+         function renderHome() {
+      const now = new Date();
+      const all = calendarEvents
+        .map(function (ev) { return Object.assign({}, ev, { _dt: getEventDateTime(ev) }); })
+        .filter(function (ev) { return ev._dt.getTime() >= now.getTime() - 12 * 3600 * 1000; })
+        .sort(function (a, b) { return a._dt.getTime() - b._dt.getTime(); });
+
+      heroEvents = all.slice(0, 3);
+      heroIndex = 0;
+      drawHero();
+      startHeroRotation();
     }
 
     // ===== Вопрос к ИИ =====
@@ -1268,8 +799,7 @@
         answerEl.className = "err";
         return;
       }
-      const events = getAllEvents();
-      if (!allDocumentsText.trim() && !events.length) {
+      if (!allDocuments.length && !calendarEvents.length) {
         answerEl.textContent = "Нет данных: документы не загружены, календарь пуст.";
         answerEl.className = "err";
         return;
@@ -1285,8 +815,8 @@
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             question: question,
-            documentText: allDocumentsText,
-            calendarEvents: events
+            documents: allDocuments,
+            calendarEvents: calendarEvents
           }),
         });
 
@@ -1323,7 +853,7 @@
               }
               if (piece) {
                 full += piece;
-                answerEl.textContent = full;
+                answerEl.innerHTML = renderAnswerWithLinks(full);
               }
             } catch (e) {}
           }
@@ -1341,13 +871,22 @@
       }
     });
 
+    // Превращает [Текст](url) в HTML-ссылку
+    function renderAnswerWithLinks(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    }
+
     clearBtn.addEventListener("click", () => {
       questionEl.value = "";
       answerEl.textContent = "Ответ появится здесь…";
       answerEl.className = "muted";
     });
 
-    // ===== Поддержка через Worker =====
+    // ===== Поддержка =====
     const supportModal = document.getElementById("supportModal");
     const supportBtn = document.getElementById("supportBtn");
     const supportMessage = document.getElementById("supportMessage");
@@ -1410,9 +949,9 @@
       }
     });
 
-    renderCalendar();
+    // ===== Инициализация =====
     renderHome();
-    loadSchedule();
+    loadCalendar();
     loadAllDocuments();
   </script>
 </body>
