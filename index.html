@@ -6,9 +6,7 @@
   <title>BatonCHIK Store — Корпоративный портал</title>
   <style>
     :root {
-      --bg-deep: #07120c;
-      --bg-mid: #0d2116;
-      --panel-bg: rgba(14, 34, 22, 0.92);
+      --panel-bg: rgba(10, 26, 17, 0.88);
       --input-bg: rgba(8, 20, 13, 0.85);
       --border: rgba(214, 196, 160, 0.35);
       --border-strong: rgba(214, 196, 160, 0.65);
@@ -31,14 +29,31 @@
       line-height: 1.55;
       color: var(--text);
       min-height: 100vh;
-      background:
-        radial-gradient(900px 500px at 15% 0%, rgba(45, 110, 72, 0.35), transparent 60%),
-        radial-gradient(800px 600px at 100% 100%, rgba(201, 180, 138, 0.12), transparent 55%),
-        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #08150e 100%);
-      background-attachment: fixed;
+      background-color: #0d2116;
     }
 
-    /* Верхняя панель */
+    /* Фон из корня репозитория, слегка увеличен, чтобы не было полос по краям */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -3%;
+      background-image: url("IMG_20261219_134651_451.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform: scale(1.06);
+      z-index: -2;
+    }
+
+    /* Лёгкое затемнение поверх фона для читаемости */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 18, 12, 0.28);
+      z-index: -1;
+    }
+
     .topbar {
       position: sticky;
       top: 0;
@@ -47,7 +62,7 @@
       align-items: center;
       gap: 14px;
       padding: 14px 18px;
-      background: rgba(7, 18, 12, 0.92);
+      background: rgba(7, 18, 12, 0.88);
       border-bottom: 1px solid var(--border);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -58,7 +73,7 @@
       height: 42px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(18, 44, 28, 0.9);
+      background: rgba(18, 44, 28, 0.92);
       color: var(--text);
       font-size: 1.3rem;
       cursor: pointer;
@@ -78,7 +93,6 @@
       gap: 10px;
       font-weight: 700;
       font-size: 1.15rem;
-      letter-spacing: 0.01em;
     }
 
     .brand-dot {
@@ -89,7 +103,6 @@
       box-shadow: 0 0 16px rgba(201, 180, 138, 0.65);
     }
 
-    /* Сайдбар / бургер-меню */
     .sidebar {
       position: fixed;
       top: 0;
@@ -183,9 +196,8 @@
       pointer-events: auto;
     }
 
-    /* Контент */
     .page {
-      max-width: 960px;
+      max-width: 1000px;
       margin: 0 auto;
       padding: 24px 18px 56px;
     }
@@ -301,97 +313,211 @@
       min-height: 90px;
     }
 
-    /* Календарь */
-    .calendar-form {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .calendar-form .row {
-      align-items: stretch;
-    }
-
-    .calendar-form input[type="date"],
-    .calendar-form input[type="time"] {
-      flex: 1 1 150px;
-    }
-
-    .events-list {
+    /* ===== Календарь (сетка) ===== */
+    .calendar-header {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .event-item {
-      display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 14px 16px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: rgba(8, 20, 13, 0.75);
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
-    .event-info {
+    .calendar-month {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .calendar-nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cal-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .calendar-weekday {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 6px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .calendar-cell {
+      min-height: 92px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(8, 20, 13, 0.65);
+      padding: 6px;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .event-date {
-      color: var(--accent);
+    .calendar-cell:hover {
+      border-color: var(--border-strong);
+      background: rgba(14, 34, 22, 0.85);
+    }
+
+    .calendar-cell.other-month {
+      opacity: 0.4;
+    }
+
+    .calendar-cell.today {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .cell-day {
+      font-size: 0.85rem;
       font-weight: 700;
+      color: var(--text);
+    }
+
+    .cell-event {
+      font-size: 0.72rem;
+      line-height: 1.2;
+      padding: 3px 6px;
+      border-radius: 8px;
+      background: rgba(28, 74, 46, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Блок загрузки расписания админом */
+    .admin-schedule {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px dashed var(--border);
+      background: rgba(8, 20, 13, 0.55);
+    }
+
+    .admin-schedule h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .admin-schedule input[type="file"] {
+      color: var(--text);
+      margin: 8px 0;
+    }
+
+    /* Модалка добавления события */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #0d2116;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+    }
+
+    .modal .field {
+      margin-bottom: 12px;
+    }
+
+    .modal .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .modal .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .modal .modal-actions button {
+      flex: 1 1 auto;
+    }
+
+    .events-day-modal {
+      margin-top: 12px;
+    }
+
+    .events-day-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(8, 20, 13, 0.75);
+      margin-bottom: 8px;
+    }
+
+    .events-day-item .info {
       font-size: 0.95rem;
     }
 
-    .event-title {
-      font-weight: 600;
-      font-size: 1rem;
-    }
-
-    .event-desc {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
-
-    .event-delete {
+    .events-day-item .del {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--error);
+      padding: 4px 10px;
+      font-size: 0.8rem;
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .event-delete:hover {
-      background: rgba(255, 155, 155, 0.1);
-      border-color: var(--error);
-    }
-
-    .empty-state {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      padding: 10px 0;
+    @media (max-width: 640px) {
+      .calendar-cell { min-height: 74px; padding: 4px; }
+      .cell-event { font-size: 0.65rem; }
     }
 
     @media (max-width: 520px) {
       .page { padding: 18px 14px 40px; }
       .card { padding: 16px; border-radius: 20px; }
-      textarea, input { padding: 12px 14px; }
       button { padding: 11px 18px; }
-      .event-item { flex-direction: column; }
-      .event-delete { align-self: flex-end; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Верхняя панель -->
   <header class="topbar">
     <button class="burger" id="burgerBtn" aria-label="Открыть меню">☰</button>
     <div class="brand">
@@ -400,7 +526,6 @@
     </div>
   </header>
 
-  <!-- Боковое меню -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <span class="title">BatonCHIK Store</span>
@@ -414,7 +539,6 @@
   </aside>
   <div class="overlay" id="overlay"></div>
 
-  <!-- Основной контент -->
   <main class="page">
 
     <!-- Вкладка: Вопросы -->
@@ -422,7 +546,7 @@
       <div class="card">
         <h2>Вопросы к ИИ-ассистенту</h2>
         <p class="muted">
-          ИИ отвечает по всем документам компании, загруженным в репозиторий, и по календарю событий.
+          ИИ отвечает по всем документам компании и по календарю событий.
           Спросите, например: «Какие планы на этот месяц?» или «Когда у меня встреча?»
         </p>
       </div>
@@ -440,33 +564,68 @@
     <!-- Вкладка: Календарь -->
     <section class="tab-content" id="tab-calendar">
       <div class="card">
-        <h2>Календарь событий компании</h2>
-        <p class="muted">Добавляйте встречи, совещания и другие события. ИИ будет учитывать их при ответах.</p>
-
-        <div class="calendar-form">
-          <div class="row">
-            <input type="date" id="eventDate" />
-            <input type="time" id="eventTime" />
-          </div>
-          <input type="text" id="eventTitle" placeholder="Название события (например, планёрка)" />
-          <input type="text" id="eventDesc" placeholder="Описание (необязательно)" />
-          <div class="row">
-            <button id="addEventBtn" type="button">Добавить событие</button>
+        <div class="calendar-header">
+          <div class="calendar-month" id="calendarMonth">—</div>
+          <div class="calendar-nav">
+            <button class="cal-btn" id="prevMonth">←</button>
+            <button class="cal-btn" id="nextMonth">→</button>
           </div>
         </div>
 
-        <div class="events-list" id="eventsList">
-          <div class="empty-state">Событий пока нет.</div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <div class="admin-schedule">
+          <h3>Загрузка расписания (для администратора)</h3>
+          <p class="muted">
+            Формат файла: каждая строка — событие вида<br />
+            <code>2026-12-20 10:00 | Планёрка | Обсуждение недели</code><br />
+            или JSON-массив объектов <code>{date,time,title,description}</code>.
+          </p>
+          <input type="file" id="scheduleFile" accept=".txt,.json,text/plain,application/json" />
+          <div class="row" style="margin-top: 8px;">
+            <button id="loadScheduleBtn" type="button">Загрузить расписание</button>
+            <button id="clearScheduleBtn" type="button">Очистить календарь</button>
+          </div>
         </div>
       </div>
     </section>
 
   </main>
 
+  <!-- Модалка дня / события -->
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal">
+      <h3 id="modalTitle">События дня</h3>
+
+      <div class="events-day-modal" id="dayEventsList"></div>
+
+      <div class="field">
+        <label>Дата</label>
+        <input type="date" id="eventDate" />
+      </div>
+      <div class="field">
+        <label>Время (необязательно)</label>
+        <input type="time" id="eventTime" />
+      </div>
+      <div class="field">
+        <label>Название</label>
+        <input type="text" id="eventTitle" placeholder="Например, совещание" />
+      </div>
+      <div class="field">
+        <label>Описание (необязательно)</label>
+        <input type="text" id="eventDesc" placeholder="Подробности" />
+      </div>
+      <div class="modal-actions">
+        <button id="saveEventBtn" type="button">Добавить</button>
+        <button id="cancelEventBtn" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const WORKER_URL = "https://doc-chat-api.anas2013tatar.workers.dev";
 
-    // ===== Календарь (localStorage) =====
+    // ===== Календарь =====
     const STORAGE_KEY = "batonchik_calendar_events";
 
     function getEvents() {
@@ -482,61 +641,186 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
     }
 
-    function renderEvents() {
-      const eventsList = document.getElementById("eventsList");
+    let currentDate = new Date();
+
+    function formatDate(y, m, d) {
+      const mm = String(m + 1).padStart(2, "0");
+      const dd = String(d).padStart(2, "0");
+      return y + "-" + mm + "-" + dd;
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      const monthLabel = document.getElementById("calendarMonth");
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      const monthNames = [
+        "Январь","Февраль","Март","Апрель","Май","Июнь",
+        "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
+      ];
+      monthLabel.textContent = monthNames[month] + " " + year;
+
+      const weekdays = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+      grid.innerHTML = "";
+      weekdays.forEach(function (wd) {
+        const el = document.createElement("div");
+        el.className = "calendar-weekday";
+        el.textContent = wd;
+        grid.appendChild(el);
+      });
+
+      const firstDay = new Date(year, month, 1);
+      let startDay = firstDay.getDay();
+      startDay = (startDay === 0) ? 6 : startDay - 1;
+
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+
+      const today = new Date();
+      const todayStr = formatDate(today.getFullYear(), today.getMonth(), today.getDate());
+
       const events = getEvents();
-      if (!events.length) {
-        eventsList.innerHTML = '<div class="empty-state">Событий пока нет.</div>';
+
+      for (let i = 0; i < startDay; i++) {
+        const d = prevMonthDays - startDay + i + 1;
+        const cell = createCell(year, month - 1, d, true, events, todayStr);
+        grid.appendChild(cell);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = createCell(year, month, d, false, events, todayStr);
+        grid.appendChild(cell);
+      }
+
+      const totalCells = startDay + daysInMonth;
+      const remaining = (7 - (totalCells % 7)) % 7;
+      for (let d = 1; d <= remaining; d++) {
+        const cell = createCell(year, month + 1, d, true, events, todayStr);
+        grid.appendChild(cell);
+      }
+    }
+
+    function createCell(year, month, day, isOtherMonth, events, todayStr) {
+      const cell = document.createElement("div");
+      cell.className = "calendar-cell";
+      if (isOtherMonth) cell.classList.add("other-month");
+
+      const dateObj = new Date(year, month, day);
+      const y = dateObj.getFullYear();
+      const m = dateObj.getMonth();
+      const d = dateObj.getDate();
+      const dateStr = formatDate(y, m, d);
+
+      if (dateStr === todayStr) cell.classList.add("today");
+
+      const dayEl = document.createElement("div");
+      dayEl.className = "cell-day";
+      dayEl.textContent = day;
+      cell.appendChild(dayEl);
+
+      const dayEvents = events.filter(function (ev) { return ev.date === dateStr; });
+      dayEvents.slice(0, 2).forEach(function (ev) {
+        const evEl = document.createElement("div");
+        evEl.className = "cell-event";
+        evEl.textContent = (ev.time ? ev.time + " " : "") + ev.title;
+        evEl.title = (ev.time ? ev.time + " " : "") + ev.title + (ev.description ? " — " + ev.description : "");
+        cell.appendChild(evEl);
+      });
+      if (dayEvents.length > 2) {
+        const more = document.createElement("div");
+        more.className = "cell-event";
+        more.textContent = "+ ещё " + (dayEvents.length - 2);
+        cell.appendChild(more);
+      }
+
+      cell.addEventListener("click", function () {
+        openEventModal(dateStr);
+      });
+
+      return cell;
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", function () {
+      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    document.getElementById("nextMonth").addEventListener("click", function () {
+      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+        // ===== Модалка дня =====
+    const eventModal = document.getElementById("eventModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const dayEventsList = document.getElementById("dayEventsList");
+    const eventDateInput = document.getElementById("eventDate");
+    const eventTimeInput = document.getElementById("eventTime");
+    const eventTitleInput = document.getElementById("eventTitle");
+    const eventDescInput = document.getElementById("eventDesc");
+
+    function renderDayEvents(dateStr) {
+      dayEventsList.innerHTML = "";
+      const events = getEvents();
+      const dayEvents = events.filter(function (ev) { return ev.date === dateStr; });
+      if (!dayEvents.length) {
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "На этот день событий пока нет.";
+        dayEventsList.appendChild(empty);
         return;
       }
-      eventsList.innerHTML = "";
-      events.forEach(function (ev, idx) {
+      dayEvents.forEach(function (ev) {
         const item = document.createElement("div");
-        item.className = "event-item";
+        item.className = "events-day-item";
 
         const info = document.createElement("div");
-        info.className = "event-info";
+        info.className = "info";
+        info.textContent = (ev.time ? ev.time + " — " : "") + ev.title + (ev.description ? " (" + ev.description + ")" : "");
 
-        const dateEl = document.createElement("div");
-        dateEl.className = "event-date";
-        dateEl.textContent = ev.date + (ev.time ? " " + ev.time : "");
-
-        const titleEl = document.createElement("div");
-        titleEl.className = "event-title";
-        titleEl.textContent = ev.title;
-
-        info.appendChild(dateEl);
-        info.appendChild(titleEl);
-
-        if (ev.description) {
-          const descEl = document.createElement("div");
-          descEl.className = "event-desc";
-          descEl.textContent = ev.description;
-          info.appendChild(descEl);
-        }
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "event-delete";
-        delBtn.type = "button";
-        delBtn.textContent = "Удалить";
-        delBtn.addEventListener("click", function () {
+        const del = document.createElement("button");
+        del.className = "del";
+        del.type = "button";
+        del.textContent = "Удалить";
+        del.addEventListener("click", function () {
           const list = getEvents();
-          list.splice(idx, 1);
-          saveEvents(list);
-          renderEvents();
+          const idx = list.findIndex(function (x) {
+            return x.date === ev.date && x.time === ev.time && x.title === ev.title && (x.description || "") === (ev.description || "");
+          });
+          if (idx !== -1) {
+            list.splice(idx, 1);
+            saveEvents(list);
+            renderCalendar();
+            renderDayEvents(dateStr);
+          }
         });
 
         item.appendChild(info);
-        item.appendChild(delBtn);
-        eventsList.appendChild(item);
+        item.appendChild(del);
+        dayEventsList.appendChild(item);
       });
     }
 
-    document.getElementById("addEventBtn").addEventListener("click", function () {
-      const date = document.getElementById("eventDate").value;
-      const time = document.getElementById("eventTime").value;
-      const title = document.getElementById("eventTitle").value.trim();
-      const description = document.getElementById("eventDesc").value.trim();
+    function openEventModal(dateStr) {
+      modalTitle.textContent = "События на " + dateStr;
+      eventDateInput.value = dateStr || "";
+      eventTimeInput.value = "";
+      eventTitleInput.value = "";
+      eventDescInput.value = "";
+      renderDayEvents(dateStr);
+      eventModal.classList.add("visible");
+      eventTitleInput.focus();
+    }
+
+    document.getElementById("cancelEventBtn").addEventListener("click", function () {
+      eventModal.classList.remove("visible");
+    });
+
+    document.getElementById("saveEventBtn").addEventListener("click", function () {
+      const date = eventDateInput.value;
+      const time = eventTimeInput.value;
+      const title = eventTitleInput.value.trim();
+      const description = eventDescInput.value.trim();
 
       if (!date || !title) {
         alert("Укажите дату и название события.");
@@ -546,15 +830,71 @@
       const events = getEvents();
       events.push({ date: date, time: time, title: title, description: description });
       saveEvents(events);
-      renderEvents();
-
-      document.getElementById("eventDate").value = "";
-      document.getElementById("eventTime").value = "";
-      document.getElementById("eventTitle").value = "";
-      document.getElementById("eventDesc").value = "";
+      renderCalendar();
+      renderDayEvents(date);
+      eventTitleInput.value = "";
+      eventDescInput.value = "";
+      eventTimeInput.value = "";
     });
 
-    // ===== Навигация (бургер-меню) =====
+    // ===== Загрузка расписания админом =====
+    document.getElementById("loadScheduleBtn").addEventListener("click", function () {
+      const fileInput = document.getElementById("scheduleFile");
+      const file = fileInput.files[0];
+      if (!file) {
+        alert("Выберите файл расписания.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const text = String(e.target.result || "").trim();
+        if (!text) {
+          alert("Файл пуст.");
+          return;
+        }
+        let parsed = [];
+        try {
+          const json = JSON.parse(text);
+          if (Array.isArray(json)) {
+            parsed = json.filter(function (x) { return x && x.date && x.title; });
+          }
+        } catch (err) {
+          const lines = text.split(/\r?\n/);
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            const parts = line.split("|");
+            if (parts.length < 2) continue;
+            const dateTime = parts[0].trim().split(/\s+/);
+            const date = dateTime[0];
+            const time = dateTime[1] || "";
+            const title = parts[1].trim();
+            const description = parts[2] ? parts[2].trim() : "";
+            if (date && title) parsed.push({ date: date, time: time, title: title, description: description });
+          }
+        }
+        if (!parsed.length) {
+          alert("Не удалось распознать события. Проверьте формат.");
+          return;
+        }
+        const existing = getEvents();
+        const merged = existing.concat(parsed);
+        saveEvents(merged);
+        renderCalendar();
+        alert("Загружено событий: " + parsed.length);
+        fileInput.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("clearScheduleBtn").addEventListener("click", function () {
+      if (confirm("Очистить весь календарь?")) {
+        saveEvents([]);
+        renderCalendar();
+      }
+    });
+
+    // ===== Навигация =====
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
     const burgerBtn = document.getElementById("burgerBtn");
@@ -578,7 +918,6 @@
       btn.addEventListener("click", function () {
         navItems.forEach(function (b) { b.classList.remove("active"); });
         btn.classList.add("active");
-
         const tab = btn.getAttribute("data-tab");
         document.querySelectorAll(".tab-content").forEach(function (sec) {
           sec.classList.remove("active");
@@ -588,7 +927,7 @@
       });
     });
 
-    // ===== Загрузка всех документов =====
+    // ===== Документы компании =====
     let allDocumentsText = "";
 
     async function loadAllDocuments() {
@@ -710,7 +1049,7 @@
     });
 
     // ===== Инициализация =====
-    renderEvents();
+    renderCalendar();
     loadAllDocuments();
   </script>
 </body>
