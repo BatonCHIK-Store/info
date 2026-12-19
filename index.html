@@ -311,6 +311,7 @@
       min-height: 90px;
     }
 
+    /* ===== Календарь ===== */
     .calendar-header {
       display: flex;
       align-items: center;
@@ -399,6 +400,7 @@
       white-space: nowrap;
     }
 
+    /* ===== Модалка ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -416,7 +418,9 @@
 
     .modal {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
       background: #0d2116;
       border: 1px solid var(--border-strong);
       border-radius: 22px;
@@ -440,6 +444,12 @@
       margin-bottom: 4px;
     }
 
+    .modal input[type="file"] {
+      color: var(--text);
+      width: 100%;
+      padding: 8px 0;
+    }
+
     .modal .modal-actions {
       display: flex;
       gap: 10px;
@@ -458,7 +468,7 @@
     .events-day-item {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 10px;
       padding: 10px 12px;
       border-radius: 14px;
@@ -469,6 +479,16 @@
 
     .events-day-item .info {
       font-size: 0.95rem;
+      flex: 1 1 auto;
+    }
+
+    .events-day-item .thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .events-day-item .del {
@@ -478,11 +498,135 @@
       padding: 4px 10px;
       font-size: 0.8rem;
       border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* ===== Дашборд ===== */
+    .dash-hero {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      min-height: 260px;
+      display: flex;
+      align-items: flex-end;
+      background: rgba(8, 20, 13, 0.85);
+      margin-bottom: 18px;
+    }
+
+    .dash-hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.55;
+      filter: blur(1px);
+      z-index: 0;
+    }
+
+    .dash-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(4, 12, 8, 0.95), rgba(4, 12, 8, 0.15));
+      z-index: 1;
+    }
+
+    .dash-hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 22px;
+      width: 100%;
+    }
+
+    .dash-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .dash-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    .dash-meta {
+      font-size: 1rem;
+      color: var(--text);
+      opacity: 0.95;
+    }
+
+    .dash-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .dash-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(8, 20, 13, 0.85);
+      min-height: 150px;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+    }
+
+    .dash-card-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.45;
+      z-index: 0;
+    }
+
+    .dash-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(4, 12, 8, 0.95), rgba(4, 12, 8, 0.2));
+      z-index: 1;
+    }
+
+    .dash-card-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+
+    .dash-card-date {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .dash-card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .dash-card-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-size: 0.95rem;
     }
 
     @media (max-width: 640px) {
       .calendar-cell { min-height: 74px; padding: 4px; }
       .cell-event { font-size: 0.65rem; }
+      .dash-title { font-size: 1.3rem; }
     }
 
     @media (max-width: 520px) {
@@ -507,7 +651,8 @@
       <span class="title">BatonCHIK Store</span>
       <button class="close-sidebar" id="closeSidebar" aria-label="Закрыть меню">×</button>
     </div>
-    <button class="nav-item active" data-tab="chat">Вопросы к ИИ</button>
+    <button class="nav-item active" data-tab="dash">Дашборд</button>
+    <button class="nav-item" data-tab="chat">Вопросы к ИИ</button>
     <button class="nav-item" data-tab="calendar">Календарь событий</button>
     <div class="sidebar-footer">
       Корпоративный портал<br />© BatonCHIK Store
@@ -517,7 +662,25 @@
 
   <main class="page">
 
-    <section class="tab-content active" id="tab-chat">
+    <!-- Дашборд -->
+    <section class="tab-content active" id="tab-dash">
+      <div class="card">
+        <h2>Дашборд</h2>
+        <p class="muted">Ближайшие мероприятия компании. Фото события отображается на фоне карточки.</p>
+      </div>
+
+      <div id="dashHeroWrap"></div>
+
+      <div class="card" style="margin-top: 18px;">
+        <h2 style="font-size: 1.1rem;">Ближайшие события</h2>
+        <div class="dash-list" id="dashList">
+          <div class="empty-state">Событий пока нет.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Вопросы -->
+    <section class="tab-content" id="tab-chat">
       <div class="card">
         <h2>Вопросы к ИИ-ассистенту</h2>
         <p class="muted">
@@ -536,6 +699,7 @@
       </div>
     </section>
 
+    <!-- Календарь -->
     <section class="tab-content" id="tab-calendar">
       <div class="card">
         <div class="calendar-header">
@@ -548,14 +712,15 @@
 
         <div class="calendar-grid" id="calendarGrid"></div>
         <p class="muted" style="margin-top: 14px;">
-          Расписание подгружается автоматически из файла <code>schedule.txt</code> в корне репозитория.
-          Нажмите на любой день, чтобы добавить или удалить событие.
+          Расписание подгружается автоматически из <code>schedule.txt</code> в корне репозитория.
+          Нажмите на любой день, чтобы добавить событие или прикрепить к нему фото.
         </p>
       </div>
     </section>
 
   </main>
 
+  <!-- Модалка дня -->
   <div class="modal-backdrop" id="eventModal">
     <div class="modal">
       <h3 id="modalTitle">События дня</h3>
@@ -576,6 +741,10 @@
       <div class="field">
         <label>Описание (необязательно)</label>
         <input type="text" id="eventDesc" placeholder="Подробности" />
+      </div>
+      <div class="field">
+        <label>Фото события (необязательно)</label>
+        <input type="file" id="eventPhoto" accept="image/*" />
       </div>
       <div class="modal-actions">
         <button id="saveEventBtn" type="button">Добавить</button>
@@ -623,7 +792,8 @@
                 date: String(x.date),
                 time: x.time ? String(x.time) : "",
                 title: String(x.title),
-                description: x.description ? String(x.description) : ""
+                description: x.description ? String(x.description) : "",
+                photo: x.photo ? String(x.photo) : ""
               });
             }
           }
@@ -642,8 +812,9 @@
         const time = dateTime[1] || "";
         const title = parts[1].trim();
         const description = parts[2] ? parts[2].trim() : "";
+        const photo = parts[3] ? parts[3].trim() : "";
         if (date && title) {
-          result.push({ date: date, time: time, title: title, description: description });
+          result.push({ date: date, time: time, title: title, description: description, photo: photo });
         }
       }
       return result;
@@ -755,6 +926,7 @@
       renderCalendar();
     });
 
+    // ===== Модалка дня =====
     const eventModal = document.getElementById("eventModal");
     const modalTitle = document.getElementById("modalTitle");
     const dayEventsList = document.getElementById("dayEventsList");
@@ -762,8 +934,24 @@
     const eventTimeInput = document.getElementById("eventTime");
     const eventTitleInput = document.getElementById("eventTitle");
     const eventDescInput = document.getElementById("eventDesc");
+    const eventPhotoInput = document.getElementById("eventPhoto");
 
-        function renderDayEvents(dateStr) {
+    let pendingPhotoDataUrl = "";
+
+    eventPhotoInput.addEventListener("change", function () {
+      const file = eventPhotoInput.files[0];
+      if (!file) {
+        pendingPhotoDataUrl = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        pendingPhotoDataUrl = String(e.target.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function renderDayEvents(dateStr) {
       dayEventsList.innerHTML = "";
       const events = getAllEvents();
       const dayEvents = events.filter(function (ev) { return ev.date === dateStr; });
@@ -782,6 +970,17 @@
         info.className = "info";
         info.textContent = (ev.time ? ev.time + " — " : "") + ev.title + (ev.description ? " (" + ev.description + ")" : "");
 
+        if (ev.photo) {
+          const img = document.createElement("img");
+          img.className = "thumb";
+          img.src = resolvePhotoUrl(ev.photo);
+          img.alt = "";
+          item.appendChild(info);
+          item.appendChild(img);
+        } else {
+          item.appendChild(info);
+        }
+
         const del = document.createElement("button");
         del.className = "del";
         del.type = "button";
@@ -796,13 +995,20 @@
             saveLocalEvents(local);
             renderCalendar();
             renderDayEvents(dateStr);
+            renderDashboard();
           }
         });
 
-        item.appendChild(info);
         item.appendChild(del);
         dayEventsList.appendChild(item);
       });
+    }
+
+    function resolvePhotoUrl(photo) {
+      if (!photo) return "";
+      if (photo.startsWith("data:") || photo.startsWith("http")) return photo;
+      // Относительный путь из репозитория (например, img/meeting.jpg)
+      return photo;
     }
 
     function openEventModal(dateStr) {
@@ -811,6 +1017,8 @@
       eventTimeInput.value = "";
       eventTitleInput.value = "";
       eventDescInput.value = "";
+      eventPhotoInput.value = "";
+      pendingPhotoDataUrl = "";
       renderDayEvents(dateStr);
       eventModal.classList.add("visible");
       eventTitleInput.focus();
@@ -832,26 +1040,140 @@
       }
 
       const local = getLocalEvents();
-      local.push({ date: date, time: time, title: title, description: description });
+      local.push({
+        date: date,
+        time: time,
+        title: title,
+        description: description,
+        photo: pendingPhotoDataUrl || ""
+      });
       saveLocalEvents(local);
       renderCalendar();
       renderDayEvents(date);
+      renderDashboard();
       eventTitleInput.value = "";
       eventDescInput.value = "";
       eventTimeInput.value = "";
+      eventPhotoInput.value = "";
+      pendingPhotoDataUrl = "";
     });
 
+    // ===== Загрузка расписания =====
     async function loadSchedule() {
       try {
         const resp = await fetch(WORKER_URL + "/api/schedule");
         const data = await resp.json();
         scheduleEvents = parseScheduleText(data.text || "");
         renderCalendar();
+        renderDashboard();
       } catch (e) {
         scheduleEvents = [];
       }
     }
 
+    // ===== Дашборд =====
+    function getEventDateTime(ev) {
+      const dateParts = ev.date.split("-");
+      const y = parseInt(dateParts[0], 10) || 1970;
+      const m = (parseInt(dateParts[1], 10) || 1) - 1;
+      const d = parseInt(dateParts[2], 10) || 1;
+      let hh = 0;
+      let mm = 0;
+      if (ev.time) {
+        const t = ev.time.split(":");
+        hh = parseInt(t[0], 10) || 0;
+        mm = parseInt(t[1], 10) || 0;
+      }
+      return new Date(y, m, d, hh, mm, 0);
+    }
+
+    function renderDashboard() {
+      const heroWrap = document.getElementById("dashHeroWrap");
+      const listWrap = document.getElementById("dashList");
+
+      const now = new Date();
+      const all = getAllEvents()
+        .map(function (ev) { return Object.assign({}, ev, { _dt: getEventDateTime(ev) }); })
+        .filter(function (ev) { return ev._dt.getTime() >= now.getTime() - 12 * 3600 * 1000; })
+        .sort(function (a, b) { return a._dt.getTime() - b._dt.getTime(); });
+
+      if (!all.length) {
+        heroWrap.innerHTML = '<div class="card"><div class="empty-state">Ближайших событий пока нет.</div></div>';
+        listWrap.innerHTML = '<div class="empty-state">Событий пока нет.</div>';
+        return;
+      }
+
+      const next = all[0];
+      const hero = document.createElement("div");
+      hero.className = "dash-hero";
+
+      if (next.photo) {
+        const bg = document.createElement("div");
+        bg.className = "dash-hero-bg";
+        bg.style.backgroundImage = "url('" + resolvePhotoUrl(next.photo) + "')";
+        hero.appendChild(bg);
+      }
+
+      const content = document.createElement("div");
+      content.className = "dash-hero-content";
+
+      const label = document.createElement("div");
+      label.className = "dash-label";
+      label.textContent = "Ближайшее мероприятие";
+      content.appendChild(label);
+
+      const title = document.createElement("div");
+      title.className = "dash-title";
+      title.textContent = next.title;
+      content.appendChild(title);
+
+      const meta = document.createElement("div");
+      meta.className = "dash-meta";
+      meta.textContent = next.date + (next.time ? " в " + next.time : "") + (next.description ? " — " + next.description : "");
+      content.appendChild(meta);
+
+      hero.appendChild(content);
+      heroWrap.innerHTML = "";
+      heroWrap.appendChild(hero);
+
+      listWrap.innerHTML = "";
+      all.slice(1, 7).forEach(function (ev) {
+        const card = document.createElement("div");
+        card.className = "dash-card";
+
+        if (ev.photo) {
+          const bg = document.createElement("div");
+          bg.className = "dash-card-bg";
+          bg.style.backgroundImage = "url('" + resolvePhotoUrl(ev.photo) + "')";
+          card.appendChild(bg);
+        }
+
+        const content = document.createElement("div");
+        content.className = "dash-card-content";
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "dash-card-date";
+        dateEl.textContent = ev.date + (ev.time ? " • " + ev.time : "");
+        content.appendChild(dateEl);
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "dash-card-title";
+        titleEl.textContent = ev.title;
+        content.appendChild(titleEl);
+
+        if (ev.description) {
+          const descEl = document.createElement("div");
+          descEl.className = "dash-card-desc";
+          descEl.textContent = ev.description;
+          content.appendChild(descEl);
+        }
+
+        card.appendChild(content);
+        listWrap.appendChild(card);
+      });
+    }
+
+    // ===== Навигация =====
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
     const burgerBtn = document.getElementById("burgerBtn");
@@ -884,6 +1206,7 @@
       });
     });
 
+    // ===== Документы =====
     let allDocumentsText = "";
 
     async function loadAllDocuments() {
@@ -908,6 +1231,7 @@
       }
     }
 
+    // ===== Вопрос к ИИ =====
     const questionEl = document.getElementById("question");
     const askBtn = document.getElementById("askBtn");
     const clearBtn = document.getElementById("clearBtn");
@@ -1000,6 +1324,7 @@
     });
 
     renderCalendar();
+    renderDashboard();
     loadSchedule();
     loadAllDocuments();
   </script>
