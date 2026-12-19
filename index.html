@@ -522,13 +522,13 @@
       flex-shrink: 0;
     }
 
-    /* ===== Главная страница ===== */
+    /* ===== Карусель на главной ===== */
     .dash-hero {
       position: relative;
       border-radius: 24px;
       overflow: hidden;
       border: 1px solid var(--border);
-      min-height: 300px;
+      min-height: 320px;
       display: flex;
       align-items: flex-end;
       background: rgba(8, 20, 13, 0.85);
@@ -543,7 +543,7 @@
       background-size: cover;
       background-position: center;
       opacity: 0.95;
-      filter: brightness(1.08) contrast(1.05) saturate(1.1);
+      filter: brightness(1.1) contrast(1.05) saturate(1.12);
       z-index: 0;
       transition: opacity 0.4s ease;
     }
@@ -559,7 +559,7 @@
     .dash-hero-content {
       position: relative;
       z-index: 2;
-      padding: 22px;
+      padding: 24px;
       width: 100%;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
     }
@@ -573,7 +573,7 @@
     }
 
     .dash-title {
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       font-weight: 700;
       margin: 0 0 8px;
     }
@@ -603,67 +603,6 @@
     .dash-dot.active {
       background: var(--accent);
       box-shadow: 0 0 10px rgba(201, 180, 138, 0.8);
-    }
-
-    .dash-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
-    }
-
-    .dash-card {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: rgba(8, 20, 13, 0.85);
-      min-height: 150px;
-      display: flex;
-      align-items: flex-end;
-      padding: 14px;
-    }
-
-    .dash-card-bg {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      opacity: 0.85;
-      filter: brightness(1.1) contrast(1.05) saturate(1.12);
-      z-index: 0;
-    }
-
-    .dash-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(4, 12, 8, 0.88), rgba(4, 12, 8, 0.1) 60%, rgba(4, 12, 8, 0.0));
-      z-index: 1;
-    }
-
-    .dash-card-content {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-    }
-
-    .dash-card-date {
-      font-size: 0.8rem;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .dash-card-title {
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .dash-card-desc {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 2px;
     }
 
     .empty-state {
@@ -724,13 +663,6 @@
     <section class="tab-content active" id="tab-home">
 
       <div id="dashHeroWrap"></div>
-
-      <div class="card" style="margin-top: 18px;">
-        <h2 class="section-title">Ближайшие события</h2>
-        <div class="dash-list" id="dashList">
-          <div class="empty-state">Событий пока нет.</div>
-        </div>
-      </div>
 
       <div class="card">
         <h2>Вопросы к ИИ-ассистенту</h2>
@@ -842,6 +774,20 @@
       return scheduleEvents.concat(getLocalEvents());
     }
 
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function normalizeTime(raw) {
+      if (!raw) return "";
+      const parts = raw.split(":");
+      if (parts.length < 2) return "";
+      const hh = parseInt(parts[0], 10);
+      const mm = parseInt(parts[1], 10);
+      if (isNaN(hh) || isNaN(mm)) return "";
+      return pad2(hh) + ":" + pad2(mm);
+    }
+
     function parseScheduleText(text) {
       const result = [];
       if (!text) return result;
@@ -855,11 +801,11 @@
             const x = json[i];
             if (x && x.date && x.title) {
               result.push({
-                date: String(x.date),
-                time: x.time ? String(x.time) : "",
-                title: String(x.title),
-                description: x.description ? String(x.description) : "",
-                photo: x.photo ? String(x.photo) : ""
+                date: String(x.date).trim(),
+                time: normalizeTime(x.time ? String(x.time) : ""),
+                title: String(x.title).trim(),
+                description: x.description ? String(x.description).trim() : "",
+                photo: x.photo ? String(x.photo).trim() : ""
               });
             }
           }
@@ -869,18 +815,32 @@
 
       const lines = trimmed.split(/\r?\n/);
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
+        let line = lines[i].trim();
         if (!line) continue;
+        line = line.replace(/[\u200B-\u200D\uFEFF]/g, "");
+
         const parts = line.split("|");
         if (parts.length < 2) continue;
-        const dateTime = parts[0].trim().split(/\s+/);
-        const date = dateTime[0];
-        const time = dateTime[1] || "";
+
+        const first = parts[0].trim();
+        const tokens = first.split(/\s+/);
+        if (tokens.length === 0) continue;
+
+        const date = tokens[0].trim();
+        const timeRaw = tokens[1] ? tokens[1].trim() : "";
+        const time = normalizeTime(timeRaw);
         const title = parts[1].trim();
         const description = parts[2] ? parts[2].trim() : "";
         const photo = parts[3] ? parts[3].trim() : "";
+
         if (date && title) {
-          result.push({ date: date, time: time, title: title, description: description, photo: photo });
+          result.push({
+            date: date,
+            time: time,
+            title: title,
+            description: description,
+            photo: photo
+          });
         }
       }
       return result;
@@ -889,9 +849,7 @@
     let currentDate = new Date();
 
     function formatDate(y, m, d) {
-      const mm = String(m + 1).padStart(2, "0");
-      const dd = String(d).padStart(2, "0");
-      return y + "-" + mm + "-" + dd;
+      return y + "-" + pad2(m + 1) + "-" + pad2(d);
     }
 
     function renderCalendar() {
@@ -1134,7 +1092,7 @@
       }
     }
 
-    // ===== Главная страница =====
+    // ===== Главная страница (карусель 3 ближайших) =====
     let heroEvents = [];
     let heroIndex = 0;
     let heroTimer = null;
@@ -1161,7 +1119,8 @@
         return;
       }
 
-      const ev = heroEvents[heroIndex % heroEvents.length];
+      const count = Math.min(3, heroEvents.length);
+      const ev = heroEvents[heroIndex % count];
 
       const hero = document.createElement("div");
       hero.className = "dash-hero";
@@ -1195,7 +1154,6 @@
 
       const dots = document.createElement("div");
       dots.className = "dash-dots";
-      const count = Math.min(3, heroEvents.length);
       for (let i = 0; i < count; i++) {
         const dot = document.createElement("div");
         dot.className = "dash-dot" + (i === (heroIndex % count) ? " active" : "");
@@ -1214,14 +1172,13 @@
       }
       if (heroEvents.length <= 1) return;
       heroTimer = setInterval(function () {
-        heroIndex = (heroIndex + 1) % Math.min(3, heroEvents.length);
+        const count = Math.min(3, heroEvents.length);
+        heroIndex = (heroIndex + 1) % count;
         drawHero();
       }, 5000);
     }
 
     function renderHome() {
-      const listWrap = document.getElementById("dashList");
-
       const now = new Date();
       const all = getAllEvents()
         .map(function (ev) { return Object.assign({}, ev, { _dt: getEventDateTime(ev) }); })
@@ -1232,47 +1189,6 @@
       heroIndex = 0;
       drawHero();
       startHeroRotation();
-
-      if (!all.length) {
-        listWrap.innerHTML = '<div class="empty-state">Событий пока нет.</div>';
-        return;
-      }
-
-      listWrap.innerHTML = "";
-      all.slice(0, 6).forEach(function (ev) {
-        const card = document.createElement("div");
-        card.className = "dash-card";
-
-        if (ev.photo) {
-          const bg = document.createElement("div");
-          bg.className = "dash-card-bg";
-          bg.style.backgroundImage = "url('" + resolvePhotoUrl(ev.photo) + "')";
-          card.appendChild(bg);
-        }
-
-        const content = document.createElement("div");
-        content.className = "dash-card-content";
-
-        const dateEl = document.createElement("div");
-        dateEl.className = "dash-card-date";
-        dateEl.textContent = ev.date + (ev.time ? " • " + ev.time : "");
-        content.appendChild(dateEl);
-
-        const titleEl = document.createElement("div");
-        titleEl.className = "dash-card-title";
-        titleEl.textContent = ev.title;
-        content.appendChild(titleEl);
-
-        if (ev.description) {
-          const descEl = document.createElement("div");
-          descEl.className = "dash-card-desc";
-          descEl.textContent = ev.description;
-          content.appendChild(descEl);
-        }
-
-        card.appendChild(content);
-        listWrap.appendChild(card);
-      });
     }
 
     // ===== Навигация =====
@@ -1431,7 +1347,7 @@
       answerEl.className = "muted";
     });
 
-    // ===== Поддержка через Worker (токен хранится в Worker Secret) =====
+    // ===== Поддержка через Worker =====
     const supportModal = document.getElementById("supportModal");
     const supportBtn = document.getElementById("supportBtn");
     const supportMessage = document.getElementById("supportMessage");
