@@ -1,10 +1,176 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Hello World</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Чат по TXT-документу</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.4rem; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px;
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid #8884;
+      resize: vertical;
+    }
+    button {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid #8886;
+      background: #2563eb;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    #answer {
+      white-space: pre-wrap;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #8884;
+      min-height: 60px;
+    }
+    .muted { opacity: .7; font-size: .9rem; }
+    .err { color: #dc2626; }
+  </style>
 </head>
 <body>
-    <h1>Hello World!</h1>
+  <h1>Чат по TXT-документу</h1>
+
+  <div class="row" style="margin-bottom: 12px;">
+    <input type="file" id="file" accept=".txt,text/plain" />
+    <span id="fileInfo" class="muted">Файл не выбран</span>
+  </div>
+
+  <textarea id="question" placeholder="Введите вопрос по документу..."></textarea>
+
+  <div class="row" style="margin-top: 10px;">
+    <button id="askBtn" disabled>Спросить</button>
+    <button id="clearBtn" type="button" style="background:#6b7280;">Очистить</button>
+  </div>
+
+  <div id="answer" class="muted">Ответ появится здесь…</div>
+
+  <script>
+    const WORKER_URL = "https://doc-chat-api.anas2013tatar.workers.dev";
+
+    const fileInput = document.getElementById("file");
+    const fileInfo = document.getElementById("fileInfo");
+    const questionEl = document.getElementById("question");
+    const askBtn = document.getElementById("askBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const answerEl = document.getElementById("answer");
+
+    let documentText = "";
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if (!file) {
+        documentText = "";
+        fileInfo.textContent = "Файл не выбран";
+        askBtn.disabled = true;
+        return;
+      }
+      documentText = await file.text();
+      fileInfo.textContent = file.name + " — " + documentText.length + " симв.";
+      askBtn.disabled = !documentText.trim();
+    });
+
+    askBtn.addEventListener("click", async () => {
+      const question = questionEl.value.trim();
+      if (!question) {
+        answerEl.textContent = "Введите вопрос.";
+        answerEl.className = "err";
+        return;
+      }
+      if (!documentText.trim()) {
+        answerEl.textContent = "Сначала выберите .txt файл.";
+        answerEl.className = "err";
+        return;
+      }
+
+      askBtn.disabled = true;
+      answerEl.textContent = "";
+      answerEl.className = "";
+
+      try {
+        const resp = await fetch(WORKER_URL + "/api/ask", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ question: question, documentText: documentText }),
+        });
+
+        if (!resp.ok || !resp.body) {
+          const t = await resp.text();
+          throw new Error(t || ("HTTP " + resp.status));
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let full = "";
+
+        while (true) {
+          const result = await reader.read();
+          if (result.done) break;
+          buffer += decoder.decode(result.value, { stream: true });
+
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (let i = 0; i < lines.length; i++) {
+            const trimmed = lines[i].trim();
+            if (trimmed.indexOf("data:") !== 0) continue;
+            const data = trimmed.slice(5).trim();
+            if (data === "[DONE]") continue;
+            try {
+              const json = JSON.parse(data);
+              let piece = "";
+              if (json.response) {
+                piece = json.response;
+              } else if (json.choices && json.choices[0] && json.choices[0].delta) {
+                piece = json.choices[0].delta.content || "";
+              }
+              if (piece) {
+                full += piece;
+                answerEl.textContent = full;
+              }
+            } catch (e) {
+              // ignore
+            }
+          }
+        }
+
+        if (!full.trim()) {
+          answerEl.textContent = "Пустой ответ от модели.";
+          answerEl.className = "err";
+        }
+      } catch (e) {
+        answerEl.textContent = "Ошибка: " + e.message;
+        answerEl.className = "err";
+      } finally {
+        askBtn.disabled = false;
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      questionEl.value = "";
+      answerEl.textContent = "Ответ появится здесь…";
+      answerEl.className = "muted";
+    });
+  </script>
 </body>
 </html>
