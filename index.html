@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Чат по TXT-документу</title>
+  <title>Чат по документу из репозитория</title>
   <style>
     :root { color-scheme: light dark; }
     * { box-sizing: border-box; }
@@ -16,6 +16,13 @@
     }
     h1 { font-size: 1.4rem; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    select {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #8884;
+      font: inherit;
+      min-width: 240px;
+    }
     textarea {
       width: 100%;
       min-height: 90px;
@@ -24,6 +31,7 @@
       border-radius: 10px;
       border: 1px solid #8884;
       resize: vertical;
+      margin-top: 12px;
     }
     button {
       padding: 10px 16px;
@@ -48,14 +56,17 @@
   </style>
 </head>
 <body>
-  <h1>Чат по TXT-документу</h1>
+  <h1>Чат по документу</h1>
 
-  <div class="row" style="margin-bottom: 12px;">
-    <input type="file" id="file" accept=".txt,text/plain" />
-    <span id="fileInfo" class="muted">Файл не выбран</span>
+  <div class="row">
+    <select id="fileSelect">
+      <option value="">Загрузка списка файлов...</option>
+    </select>
+    <button id="reloadBtn" type="button" style="background:#6b7280;">Обновить</button>
+    <span id="fileInfo" class="muted"></span>
   </div>
 
-  <textarea id="question" placeholder="Введите вопрос по документу..."></textarea>
+  <textarea id="question" placeholder="Введите вопрос по выбранному документу..."></textarea>
 
   <div class="row" style="margin-top: 10px;">
     <button id="askBtn" disabled>Спросить</button>
@@ -67,7 +78,8 @@
   <script>
     const WORKER_URL = "https://doc-chat-api.anas2013tatar.workers.dev";
 
-    const fileInput = document.getElementById("file");
+    const fileSelect = document.getElementById("fileSelect");
+    const reloadBtn = document.getElementById("reloadBtn");
     const fileInfo = document.getElementById("fileInfo");
     const questionEl = document.getElementById("question");
     const askBtn = document.getElementById("askBtn");
@@ -76,17 +88,55 @@
 
     let documentText = "";
 
-    fileInput.addEventListener("change", async () => {
-      const file = fileInput.files[0];
-      if (!file) {
-        documentText = "";
-        fileInfo.textContent = "Файл не выбран";
-        askBtn.disabled = true;
-        return;
+    async function loadFiles() {
+      fileSelect.innerHTML = "<option value=''>Загрузка...</option>";
+      askBtn.disabled = true;
+      documentText = "";
+      fileInfo.textContent = "";
+      try {
+        const resp = await fetch(WORKER_URL + "/api/files");
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Ошибка загрузки");
+        if (!data.files || data.files.length === 0) {
+          fileSelect.innerHTML = "<option value=''>Нет .txt файлов в docs/</option>";
+          return;
+        }
+        fileSelect.innerHTML = "";
+        const opt0 = document.createElement("option");
+        opt0.value = "";
+        opt0.textContent = "-- выберите документ --";
+        fileSelect.appendChild(opt0);
+        data.files.forEach(function (name) {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          fileSelect.appendChild(opt);
+        });
+      } catch (e) {
+        fileSelect.innerHTML = "<option value=''>Ошибка загрузки</option>";
+        fileInfo.textContent = e.message;
+        fileInfo.className = "err";
       }
-      documentText = await file.text();
-      fileInfo.textContent = file.name + " — " + documentText.length + " симв.";
-      askBtn.disabled = !documentText.trim();
+    }
+
+    fileSelect.addEventListener("change", async () => {
+      const name = fileSelect.value;
+      documentText = "";
+      askBtn.disabled = true;
+      fileInfo.textContent = "";
+      if (!name) return;
+      fileInfo.textContent = "Загрузка файла...";
+      try {
+        const resp = await fetch(WORKER_URL + "/api/file?name=" + encodeURIComponent(name));
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Ошибка загрузки файла");
+        documentText = data.text || "";
+        fileInfo.textContent = name + " — " + documentText.length + " симв.";
+        askBtn.disabled = !documentText.trim();
+      } catch (e) {
+        fileInfo.textContent = "Ошибка: " + e.message;
+        fileInfo.className = "err";
+      }
     });
 
     askBtn.addEventListener("click", async () => {
@@ -97,7 +147,7 @@
         return;
       }
       if (!documentText.trim()) {
-        answerEl.textContent = "Сначала выберите .txt файл.";
+        answerEl.textContent = "Сначала выберите документ.";
         answerEl.className = "err";
         return;
       }
@@ -148,9 +198,7 @@
                 full += piece;
                 answerEl.textContent = full;
               }
-            } catch (e) {
-              // ignore
-            }
+            } catch (e) {}
           }
         }
 
@@ -166,11 +214,14 @@
       }
     });
 
+    reloadBtn.addEventListener("click", loadFiles);
     clearBtn.addEventListener("click", () => {
       questionEl.value = "";
       answerEl.textContent = "Ответ появится здесь…";
       answerEl.className = "muted";
     });
+
+    loadFiles();
   </script>
 </body>
 </html>
