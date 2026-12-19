@@ -3,19 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Чат по документу</title>
+  <title>BatonCHIK Store — Корпоративный портал</title>
   <style>
     :root {
       --bg-deep: #07120c;
       --bg-mid: #0d2116;
-      --bg-glow: #173a26;
-
-      --pill-bg: rgba(14, 34, 22, 0.92);
-      --pill-bg-hover: rgba(22, 52, 34, 0.96);
-      --pill-border: rgba(214, 196, 160, 0.35);
-      --pill-border-strong: rgba(214, 196, 160, 0.65);
-
-      --text-main: #f4efe3;
+      --panel-bg: rgba(14, 34, 22, 0.92);
+      --input-bg: rgba(8, 20, 13, 0.85);
+      --border: rgba(214, 196, 160, 0.35);
+      --border-strong: rgba(214, 196, 160, 0.65);
+      --text: #f4efe3;
       --text-muted: rgba(244, 239, 227, 0.65);
       --accent: #c9b48a;
       --error: #ff9b9b;
@@ -32,108 +29,239 @@
     body {
       font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       line-height: 1.55;
-      color: var(--text-main);
+      color: var(--text);
+      min-height: 100vh;
       background:
         radial-gradient(900px 500px at 15% 0%, rgba(45, 110, 72, 0.35), transparent 60%),
         radial-gradient(800px 600px at 100% 100%, rgba(201, 180, 138, 0.12), transparent 55%),
         linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #08150e 100%);
       background-attachment: fixed;
-      min-height: 100vh;
     }
 
-    .page {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 36px 18px 56px;
-    }
-
-    .header {
+    /* Верхняя панель */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 26px;
+      padding: 14px 18px;
+      background: rgba(7, 18, 12, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
 
-    .logo-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 18px rgba(201, 180, 138, 0.65);
-      flex-shrink: 0;
+    .burger {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(18, 44, 28, 0.9);
+      color: var(--text);
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 1.75rem;
+    .burger:hover {
+      border-color: var(--border-strong);
+      background: rgba(22, 52, 34, 0.96);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-weight: 700;
+      font-size: 1.15rem;
       letter-spacing: 0.01em;
     }
 
-    .subtitle {
-      margin: 0 0 26px;
-      color: var(--text-muted);
-      font-size: 1rem;
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 16px rgba(201, 180, 138, 0.65);
     }
 
-    .panel {
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      border-radius: 26px;
+    /* Сайдбар / бургер-меню */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 290px;
+      max-width: 85vw;
+      background: #0a1a11;
+      border-right: 1px solid var(--border);
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      overflow-y: auto;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-header .title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .close-sidebar {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .nav-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 6px;
+      width: 100%;
+    }
+
+    .nav-item:hover {
+      background: rgba(201, 180, 138, 0.08);
+      border-color: var(--border);
+    }
+
+    .nav-item.active {
+      background: rgba(28, 74, 46, 0.55);
+      border-color: var(--border-strong);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Контент */
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
       padding: 22px;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+      margin-bottom: 18px;
     }
 
-    .row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.3rem;
     }
 
-    select {
-      padding: 13px 22px;
-      border-radius: 999px;
-      border: 1px solid var(--pill-border);
-      background: rgba(8, 20, 13, 0.85);
-      color: var(--text-main);
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    textarea, input[type="text"], input[type="date"], input[type="time"] {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
       font: inherit;
       font-size: 1rem;
-      min-width: 280px;
-      flex: 1 1 280px;
       outline: none;
-      cursor: pointer;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    select option {
-      background: #0d2116;
-      color: var(--text-main);
+    textarea::placeholder, input::placeholder {
+      color: var(--text-muted);
     }
 
-    select:focus {
-      border-color: var(--pill-border-strong);
-      box-shadow: 0 0 0 3px rgba(201, 180, 138, 0.2);
+    textarea:focus, input:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px rgba(201, 180, 138, 0.18);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
     }
 
     button {
-      padding: 13px 24px;
+      padding: 12px 22px;
       border-radius: 999px;
-      border: 1px solid var(--pill-border);
+      border: 1px solid var(--border);
       background: rgba(18, 44, 28, 0.95);
-      color: var(--text-main);
+      color: var(--text);
       font: inherit;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
     button:hover:not(:disabled) {
-      background: var(--pill-bg-hover);
-      border-color: var(--pill-border-strong);
+      background: rgba(22, 52, 34, 0.96);
+      border-color: var(--border-strong);
       transform: translateY(-1px);
     }
 
@@ -144,176 +272,356 @@
 
     #askBtn {
       background: linear-gradient(135deg, #1c4a2e, #123522);
-      border-color: var(--pill-border-strong);
+      border-color: var(--border-strong);
     }
 
     #askBtn:hover:not(:disabled) {
       background: linear-gradient(135deg, #235c39, #17422a);
     }
 
-    textarea {
-      width: 100%;
-      min-height: 120px;
-      margin-top: 16px;
-      padding: 18px 22px;
-      border-radius: 22px;
-      border: 1px solid var(--pill-border);
-      background: rgba(8, 20, 13, 0.85);
-      color: var(--text-main);
-      font: inherit;
-      font-size: 1.03rem;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    textarea::placeholder {
-      color: var(--text-muted);
-    }
-
-    textarea:focus {
-      border-color: var(--pill-border-strong);
-      box-shadow: 0 0 0 3px rgba(201, 180, 138, 0.18);
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .actions {
       margin-top: 14px;
     }
 
-    #fileInfo {
-      color: var(--text-muted);
+    #answer {
+      margin-top: 18px;
+      padding: 20px 24px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: rgba(10, 26, 17, 0.92);
+      font-size: 1.02rem;
+      white-space: pre-wrap;
+      min-height: 90px;
+    }
+
+    /* Календарь */
+    .calendar-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .calendar-form .row {
+      align-items: stretch;
+    }
+
+    .calendar-form input[type="date"],
+    .calendar-form input[type="time"] {
+      flex: 1 1 150px;
+    }
+
+    .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .event-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(8, 20, 13, 0.75);
+    }
+
+    .event-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .event-date {
+      color: var(--accent);
+      font-weight: 700;
       font-size: 0.95rem;
     }
 
-    #answer {
-      margin-top: 22px;
-      padding: 22px 26px;
-      border-radius: 26px;
-      border: 1px solid var(--pill-border);
-      background: rgba(10, 26, 17, 0.92);
-      color: var(--text-main);
-      font-size: 1.03rem;
-      white-space: pre-wrap;
-      min-height: 100px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-    }
-
-    .muted {
-      color: var(--text-muted);
+    .event-title {
+      font-weight: 600;
       font-size: 1rem;
     }
 
-    .err {
+    .event-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .event-delete {
+      background: transparent;
+      border: 1px solid var(--border);
       color: var(--error);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .event-delete:hover {
+      background: rgba(255, 155, 155, 0.1);
+      border-color: var(--error);
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      padding: 10px 0;
     }
 
     @media (max-width: 520px) {
-      .page { padding: 22px 14px 40px; }
-      h1 { font-size: 1.4rem; }
-      .panel { padding: 16px; border-radius: 22px; }
-      select, button { width: 100%; }
-      button { text-align: center; }
-      textarea { padding: 15px 17px; }
-      #answer { padding: 18px 18px; }
+      .page { padding: 18px 14px 40px; }
+      .card { padding: 16px; border-radius: 20px; }
+      textarea, input { padding: 12px 14px; }
+      button { padding: 11px 18px; }
+      .event-item { flex-direction: column; }
+      .event-delete { align-self: flex-end; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <div class="header">
-      <span class="logo-dot"></span>
-      <h1>Чат по документу</h1>
+
+  <!-- Верхняя панель -->
+  <header class="topbar">
+    <button class="burger" id="burgerBtn" aria-label="Открыть меню">☰</button>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>BatonCHIK Store</span>
     </div>
-    <p class="subtitle">Выберите .txt-файл из репозитория и задайте вопрос — ответ будет строго по его содержимому.</p>
+  </header>
 
-    <div class="panel">
-      <div class="row">
-        <select id="fileSelect">
-          <option value="">Загрузка списка файлов...</option>
-        </select>
-        <button id="reloadBtn" type="button">Обновить</button>
-      </div>
-
-      <div class="row" style="margin-top: 10px;">
-        <span id="fileInfo" class="muted"></span>
-      </div>
-
-      <textarea id="question" placeholder="Введите вопрос по выбранному документу..."></textarea>
-
-      <div class="row actions">
-        <button id="askBtn" disabled>Спросить</button>
-        <button id="clearBtn" type="button">Очистить</button>
-      </div>
-
-      <div id="answer" class="muted">Ответ появится здесь…</div>
+  <!-- Боковое меню -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="title">BatonCHIK Store</span>
+      <button class="close-sidebar" id="closeSidebar" aria-label="Закрыть меню">×</button>
     </div>
-  </div>
+    <button class="nav-item active" data-tab="chat">Вопросы к ИИ</button>
+    <button class="nav-item" data-tab="calendar">Календарь событий</button>
+    <div class="sidebar-footer">
+      Корпоративный портал<br />© BatonCHIK Store
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Основной контент -->
+  <main class="page">
+
+    <!-- Вкладка: Вопросы -->
+    <section class="tab-content active" id="tab-chat">
+      <div class="card">
+        <h2>Вопросы к ИИ-ассистенту</h2>
+        <p class="muted">
+          ИИ отвечает по всем документам компании, загруженным в репозиторий, и по календарю событий.
+          Спросите, например: «Какие планы на этот месяц?» или «Когда у меня встреча?»
+        </p>
+      </div>
+
+      <div class="card">
+        <textarea id="question" placeholder="Введите вопрос по документам компании или календарю..."></textarea>
+        <div class="row actions">
+          <button id="askBtn">Спросить</button>
+          <button id="clearBtn" type="button">Очистить</button>
+        </div>
+        <div id="answer" class="muted">Ответ появится здесь…</div>
+      </div>
+    </section>
+
+    <!-- Вкладка: Календарь -->
+    <section class="tab-content" id="tab-calendar">
+      <div class="card">
+        <h2>Календарь событий компании</h2>
+        <p class="muted">Добавляйте встречи, совещания и другие события. ИИ будет учитывать их при ответах.</p>
+
+        <div class="calendar-form">
+          <div class="row">
+            <input type="date" id="eventDate" />
+            <input type="time" id="eventTime" />
+          </div>
+          <input type="text" id="eventTitle" placeholder="Название события (например, планёрка)" />
+          <input type="text" id="eventDesc" placeholder="Описание (необязательно)" />
+          <div class="row">
+            <button id="addEventBtn" type="button">Добавить событие</button>
+          </div>
+        </div>
+
+        <div class="events-list" id="eventsList">
+          <div class="empty-state">Событий пока нет.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
 
   <script>
     const WORKER_URL = "https://doc-chat-api.anas2013tatar.workers.dev";
 
-    const fileSelect = document.getElementById("fileSelect");
-    const reloadBtn = document.getElementById("reloadBtn");
-    const fileInfo = document.getElementById("fileInfo");
+    // ===== Календарь (localStorage) =====
+    const STORAGE_KEY = "batonchik_calendar_events";
+
+    function getEvents() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveEvents(events) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    }
+
+    function renderEvents() {
+      const eventsList = document.getElementById("eventsList");
+      const events = getEvents();
+      if (!events.length) {
+        eventsList.innerHTML = '<div class="empty-state">Событий пока нет.</div>';
+        return;
+      }
+      eventsList.innerHTML = "";
+      events.forEach(function (ev, idx) {
+        const item = document.createElement("div");
+        item.className = "event-item";
+
+        const info = document.createElement("div");
+        info.className = "event-info";
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "event-date";
+        dateEl.textContent = ev.date + (ev.time ? " " + ev.time : "");
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "event-title";
+        titleEl.textContent = ev.title;
+
+        info.appendChild(dateEl);
+        info.appendChild(titleEl);
+
+        if (ev.description) {
+          const descEl = document.createElement("div");
+          descEl.className = "event-desc";
+          descEl.textContent = ev.description;
+          info.appendChild(descEl);
+        }
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "event-delete";
+        delBtn.type = "button";
+        delBtn.textContent = "Удалить";
+        delBtn.addEventListener("click", function () {
+          const list = getEvents();
+          list.splice(idx, 1);
+          saveEvents(list);
+          renderEvents();
+        });
+
+        item.appendChild(info);
+        item.appendChild(delBtn);
+        eventsList.appendChild(item);
+      });
+    }
+
+    document.getElementById("addEventBtn").addEventListener("click", function () {
+      const date = document.getElementById("eventDate").value;
+      const time = document.getElementById("eventTime").value;
+      const title = document.getElementById("eventTitle").value.trim();
+      const description = document.getElementById("eventDesc").value.trim();
+
+      if (!date || !title) {
+        alert("Укажите дату и название события.");
+        return;
+      }
+
+      const events = getEvents();
+      events.push({ date: date, time: time, title: title, description: description });
+      saveEvents(events);
+      renderEvents();
+
+      document.getElementById("eventDate").value = "";
+      document.getElementById("eventTime").value = "";
+      document.getElementById("eventTitle").value = "";
+      document.getElementById("eventDesc").value = "";
+    });
+
+    // ===== Навигация (бургер-меню) =====
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const burgerBtn = document.getElementById("burgerBtn");
+    const closeSidebar = document.getElementById("closeSidebar");
+
+    function openSidebar() {
+      sidebar.classList.add("open");
+      overlay.classList.add("visible");
+    }
+    function closeSidebarFn() {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("visible");
+    }
+
+    burgerBtn.addEventListener("click", openSidebar);
+    closeSidebar.addEventListener("click", closeSidebarFn);
+    overlay.addEventListener("click", closeSidebarFn);
+
+    const navItems = document.querySelectorAll(".nav-item");
+    navItems.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        navItems.forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+
+        const tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-content").forEach(function (sec) {
+          sec.classList.remove("active");
+        });
+        document.getElementById("tab-" + tab).classList.add("active");
+        closeSidebarFn();
+      });
+    });
+
+    // ===== Загрузка всех документов =====
+    let allDocumentsText = "";
+
+    async function loadAllDocuments() {
+      try {
+        const resp = await fetch(WORKER_URL + "/api/files");
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Ошибка загрузки списка");
+        const files = data.files || [];
+        if (!files.length) {
+          allDocumentsText = "";
+          return;
+        }
+        const parts = [];
+        for (let i = 0; i < files.length; i++) {
+          try {
+            const fileResp = await fetch(WORKER_URL + "/api/file?name=" + encodeURIComponent(files[i]));
+            const fileData = await fileResp.json();
+            if (fileResp.ok && fileData.text) {
+              parts.push("=== " + files[i] + " ===\n" + fileData.text);
+            }
+          } catch (e) {}
+        }
+        allDocumentsText = parts.join("\n\n");
+      } catch (e) {
+        allDocumentsText = "";
+      }
+    }
+
+    // ===== Вопрос к ИИ =====
     const questionEl = document.getElementById("question");
     const askBtn = document.getElementById("askBtn");
     const clearBtn = document.getElementById("clearBtn");
     const answerEl = document.getElementById("answer");
-
-    let documentText = "";
-
-    async function loadFiles() {
-      fileSelect.innerHTML = "<option value=''>Загрузка...</option>";
-      askBtn.disabled = true;
-      documentText = "";
-      fileInfo.textContent = "";
-      fileInfo.className = "muted";
-      try {
-        const resp = await fetch(WORKER_URL + "/api/files");
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data.error || "Ошибка загрузки");
-        if (!data.files || data.files.length === 0) {
-          fileSelect.innerHTML = "<option value=''>Нет .txt файлов в репозитории</option>";
-          return;
-        }
-        fileSelect.innerHTML = "";
-        const opt0 = document.createElement("option");
-        opt0.value = "";
-        opt0.textContent = "-- выберите документ --";
-        fileSelect.appendChild(opt0);
-        for (let i = 0; i < data.files.length; i++) {
-          const opt = document.createElement("option");
-          opt.value = data.files[i];
-          opt.textContent = data.files[i];
-          fileSelect.appendChild(opt);
-        }
-      } catch (e) {
-        fileSelect.innerHTML = "<option value=''>Ошибка загрузки</option>";
-        fileInfo.textContent = e.message;
-        fileInfo.className = "err";
-      }
-    }
-
-    fileSelect.addEventListener("change", async () => {
-      const selectedName = fileSelect.value;
-      documentText = "";
-      askBtn.disabled = true;
-      fileInfo.textContent = "";
-      fileInfo.className = "muted";
-      if (!selectedName) return;
-      fileInfo.textContent = "Загрузка файла...";
-      try {
-        const resp = await fetch(WORKER_URL + "/api/file?name=" + encodeURIComponent(selectedName));
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data.error || "Ошибка загрузки файла");
-        documentText = data.text || "";
-        fileInfo.textContent = selectedName + " — " + documentText.length + " симв.";
-        askBtn.disabled = !documentText.trim();
-      } catch (e) {
-        fileInfo.textContent = "Ошибка: " + e.message;
-        fileInfo.className = "err";
-      }
-    });
 
     askBtn.addEventListener("click", async () => {
       const question = questionEl.value.trim();
@@ -322,8 +630,8 @@
         answerEl.className = "err";
         return;
       }
-      if (!documentText.trim()) {
-        answerEl.textContent = "Сначала выберите документ.";
+      if (!allDocumentsText.trim() && !getEvents().length) {
+        answerEl.textContent = "Нет данных: документы не загружены, календарь пуст.";
         answerEl.className = "err";
         return;
       }
@@ -333,10 +641,15 @@
       answerEl.className = "";
 
       try {
+        const calendarEvents = getEvents();
         const resp = await fetch(WORKER_URL + "/api/ask", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ question: question, documentText: documentText }),
+          body: JSON.stringify({
+            question: question,
+            documentText: allDocumentsText,
+            calendarEvents: calendarEvents
+          }),
         });
 
         if (!resp.ok || !resp.body) {
@@ -390,14 +703,15 @@
       }
     });
 
-    reloadBtn.addEventListener("click", loadFiles);
     clearBtn.addEventListener("click", () => {
       questionEl.value = "";
       answerEl.textContent = "Ответ появится здесь…";
       answerEl.className = "muted";
     });
 
-    loadFiles();
+    // ===== Инициализация =====
+    renderEvents();
+    loadAllDocuments();
   </script>
 </body>
 </html>
