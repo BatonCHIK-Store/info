@@ -3,13 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Чат по документу из репозитория</title>
+  <title>Чат по документу</title>
   <style>
     :root {
-      --pill-bg: rgba(14, 34, 22, 0.95);         /* почти чёрный тёмно-зелёный, прозрачность 5% */
-      --pill-border: rgba(214, 196, 160, 0.55);  /* бежевая обводка */
-      --pill-text: #f4efe3;
-      --pill-placeholder: rgba(244, 239, 227, 0.55);
+      --bg-deep: #07120c;
+      --bg-mid: #0d2116;
+      --bg-glow: #173a26;
+
+      --pill-bg: rgba(14, 34, 22, 0.92);
+      --pill-bg-hover: rgba(22, 52, 34, 0.96);
+      --pill-border: rgba(214, 196, 160, 0.35);
+      --pill-border-strong: rgba(214, 196, 160, 0.65);
+
+      --text-main: #f4efe3;
+      --text-muted: rgba(244, 239, 227, 0.65);
+      --accent: #c9b48a;
+      --error: #ff9b9b;
     }
 
     * { box-sizing: border-box; }
@@ -18,60 +27,63 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background-color: #1a2a20; /* запасной цвет в тон фону */
     }
 
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       line-height: 1.55;
-      color: var(--pill-text);
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* Фон на весь экран, растянут без чёрных полос */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background-image: url("IMG_20261219_131053_252.jpg");
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      z-index: -1;
+      color: var(--text-main);
+      background:
+        radial-gradient(900px 500px at 15% 0%, rgba(45, 110, 72, 0.35), transparent 60%),
+        radial-gradient(800px 600px at 100% 100%, rgba(201, 180, 138, 0.12), transparent 55%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #08150e 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
     }
 
     .page {
-      position: relative;
-      z-index: 1;
       max-width: 960px;
       margin: 0 auto;
-      padding: 28px 18px 48px;
+      padding: 36px 18px 56px;
     }
 
-    .pill,
-    h1,
-    select,
-    textarea,
-    button,
-    #answer {
-      background: var(--pill-bg);
-      border: 1.5px solid var(--pill-border);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .logo-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(201, 180, 138, 0.65);
+      flex-shrink: 0;
     }
 
     h1 {
-      display: inline-block;
-      margin: 0 0 22px;
-      padding: 14px 28px;
-      font-size: 1.6rem;
+      margin: 0;
+      font-size: 1.75rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
-      color: var(--pill-text);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      margin: 0 0 26px;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .panel {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      border-radius: 26px;
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
     }
 
     .row {
@@ -82,120 +94,159 @@
     }
 
     select {
-      padding: 14px 24px;
+      padding: 13px 22px;
       border-radius: 999px;
+      border: 1px solid var(--pill-border);
+      background: rgba(8, 20, 13, 0.85);
+      color: var(--text-main);
       font: inherit;
-      font-size: 1.05rem;
-      min-width: 300px;
-      color: var(--pill-text);
+      font-size: 1rem;
+      min-width: 280px;
+      flex: 1 1 280px;
       outline: none;
       cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     select option {
-      background: #0e2216;
-      color: #f4efe3;
+      background: #0d2116;
+      color: var(--text-main);
     }
 
     select:focus {
-      box-shadow: 0 0 0 2px rgba(214, 196, 160, 0.5);
+      border-color: var(--pill-border-strong);
+      box-shadow: 0 0 0 3px rgba(201, 180, 138, 0.2);
+    }
+
+    button {
+      padding: 13px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--pill-border);
+      background: rgba(18, 44, 28, 0.95);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--pill-bg-hover);
+      border-color: var(--pill-border-strong);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #askBtn {
+      background: linear-gradient(135deg, #1c4a2e, #123522);
+      border-color: var(--pill-border-strong);
+    }
+
+    #askBtn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #235c39, #17422a);
     }
 
     textarea {
       width: 100%;
       min-height: 120px;
       margin-top: 16px;
-      padding: 20px 24px;
-      border-radius: 28px;
-      color: var(--pill-text);
+      padding: 18px 22px;
+      border-radius: 22px;
+      border: 1px solid var(--pill-border);
+      background: rgba(8, 20, 13, 0.85);
+      color: var(--text-main);
       font: inherit;
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       resize: vertical;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     textarea::placeholder {
-      color: var(--pill-placeholder);
+      color: var(--text-muted);
     }
 
     textarea:focus {
-      box-shadow: 0 0 0 2px rgba(214, 196, 160, 0.5);
+      border-color: var(--pill-border-strong);
+      box-shadow: 0 0 0 3px rgba(201, 180, 138, 0.18);
     }
 
-    button {
-      padding: 14px 26px;
-      border-radius: 999px;
-      color: var(--pill-text);
-      font: inherit;
-      font-size: 1.05rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.12s ease, filter 0.2s ease;
+    .actions {
+      margin-top: 14px;
     }
 
-    button:hover:not(:disabled) {
-      filter: brightness(1.15);
-      transform: translateY(-1px);
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    #askBtn {
-      background: rgba(18, 44, 28, 0.95);
-      border-color: rgba(214, 196, 160, 0.75);
+    #fileInfo {
+      color: var(--text-muted);
+      font-size: 0.95rem;
     }
 
     #answer {
-      white-space: pre-wrap;
-      margin-top: 18px;
+      margin-top: 22px;
       padding: 22px 26px;
-      border-radius: 28px;
-      color: var(--pill-text);
-      font-size: 1.05rem;
-      min-height: 90px;
+      border-radius: 26px;
+      border: 1px solid var(--pill-border);
+      background: rgba(10, 26, 17, 0.92);
+      color: var(--text-main);
+      font-size: 1.03rem;
+      white-space: pre-wrap;
+      min-height: 100px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
     }
 
     .muted {
-      opacity: 0.85;
+      color: var(--text-muted);
       font-size: 1rem;
     }
 
     .err {
-      color: #ffd7d7;
+      color: var(--error);
     }
 
     @media (max-width: 520px) {
-      .page { padding: 18px 14px 36px; }
-      select { min-width: 100%; }
-      h1 { font-size: 1.3rem; padding: 12px 22px; }
-      button { padding: 12px 22px; }
-      textarea { padding: 16px 18px; }
+      .page { padding: 22px 14px 40px; }
+      h1 { font-size: 1.4rem; }
+      .panel { padding: 16px; border-radius: 22px; }
+      select, button { width: 100%; }
+      button { text-align: center; }
+      textarea { padding: 15px 17px; }
+      #answer { padding: 18px 18px; }
     }
   </style>
 </head>
 <body>
   <div class="page">
-    <h1>Чат по документу</h1>
-
-    <div class="row">
-      <select id="fileSelect">
-        <option value="">Загрузка списка файлов...</option>
-      </select>
-      <button id="reloadBtn" type="button">Обновить</button>
-      <span id="fileInfo" class="muted"></span>
+    <div class="header">
+      <span class="logo-dot"></span>
+      <h1>Чат по документу</h1>
     </div>
+    <p class="subtitle">Выберите .txt-файл из репозитория и задайте вопрос — ответ будет строго по его содержимому.</p>
 
-    <textarea id="question" placeholder="Введите вопрос по выбранному документу..."></textarea>
+    <div class="panel">
+      <div class="row">
+        <select id="fileSelect">
+          <option value="">Загрузка списка файлов...</option>
+        </select>
+        <button id="reloadBtn" type="button">Обновить</button>
+      </div>
 
-    <div class="row" style="margin-top: 14px;">
-      <button id="askBtn" disabled>Спросить</button>
-      <button id="clearBtn" type="button">Очистить</button>
+      <div class="row" style="margin-top: 10px;">
+        <span id="fileInfo" class="muted"></span>
+      </div>
+
+      <textarea id="question" placeholder="Введите вопрос по выбранному документу..."></textarea>
+
+      <div class="row actions">
+        <button id="askBtn" disabled>Спросить</button>
+        <button id="clearBtn" type="button">Очистить</button>
+      </div>
+
+      <div id="answer" class="muted">Ответ появится здесь…</div>
     </div>
-
-    <div id="answer" class="muted">Ответ появится здесь…</div>
   </div>
 
   <script>
