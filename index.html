@@ -6,10 +6,10 @@
   <title>Чат по документу из репозитория</title>
   <style>
     :root {
-      --pill-bg: rgba(34, 68, 46, 0.35);      /* тёмно-зелёный + бежевый оттенок, 35% */
-      --pill-border: rgba(214, 196, 160, 0.45); /* бежевая обводка */
+      --pill-bg: rgba(34, 68, 46, 0.20);        /* прозрачнее на 15% (было 0.35) */
+      --pill-border: rgba(214, 196, 160, 0.40); /* бежевая обводка */
       --pill-text: #f6f0e2;
-      --pill-placeholder: rgba(246, 240, 226, 0.65);
+      --pill-placeholder: rgba(246, 240, 226, 0.60);
     }
 
     * { box-sizing: border-box; }
@@ -25,22 +25,21 @@
       line-height: 1.5;
       color: var(--pill-text);
 
-      /* Фон из корня репозитория */
       background-image: url("IMG_20261219_131053_252.jpg");
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
       background-attachment: fixed;
 
-      /* Лёгкое затемнение, чтобы текст читался */
       position: relative;
     }
 
+    /* Фон затемнён на 30% */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
-      background: rgba(20, 30, 22, 0.18);
+      background: rgba(16, 24, 18, 0.30);
       pointer-events: none;
       z-index: 0;
     }
@@ -53,17 +52,20 @@
       padding: 24px 16px 40px;
     }
 
-    /* Общий стиль «таблеток» */
-    .pill {
+    /* Таблетки */
+    .pill,
+    h1,
+    select,
+    textarea,
+    button,
+    #answer {
       background: var(--pill-bg);
       border: 1px solid var(--pill-border);
-      border-radius: 999px;
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
     }
 
-    /* Заголовок */
     h1 {
       display: inline-block;
       margin: 0 0 18px;
@@ -74,10 +76,6 @@
       color: var(--pill-text);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       border-radius: 999px;
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
     }
 
     .row {
@@ -87,17 +85,12 @@
       align-items: center;
     }
 
-    /* Выпадающий список как таблетка */
     select {
       padding: 10px 18px;
       border-radius: 999px;
-      border: 1px solid var(--pill-border);
-      background: var(--pill-bg);
-      color: var(--pill-text);
       font: inherit;
       min-width: 260px;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      color: var(--pill-text);
       outline: none;
       cursor: pointer;
     }
@@ -111,20 +104,15 @@
       box-shadow: 0 0 0 2px rgba(214, 196, 160, 0.5);
     }
 
-    /* Поле вопроса — большая скруглённая таблетка */
     textarea {
       width: 100%;
       min-height: 96px;
       margin-top: 14px;
       padding: 16px 20px;
       border-radius: 26px;
-      border: 1px solid var(--pill-border);
-      background: var(--pill-bg);
       color: var(--pill-text);
       font: inherit;
       resize: vertical;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       outline: none;
     }
 
@@ -136,23 +124,18 @@
       box-shadow: 0 0 0 2px rgba(214, 196, 160, 0.5);
     }
 
-    /* Кнопки как таблетки */
     button {
       padding: 10px 20px;
       border-radius: 999px;
-      border: 1px solid var(--pill-border);
-      background: var(--pill-bg);
       color: var(--pill-text);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       transition: transform 0.12s ease, background 0.2s ease;
     }
 
     button:hover:not(:disabled) {
-      background: rgba(34, 68, 46, 0.48);
+      background: rgba(34, 68, 46, 0.30);
       transform: translateY(-1px);
     }
 
@@ -161,24 +144,18 @@
       cursor: not-allowed;
     }
 
-    /* Кнопка «Спросить» чуть заметнее */
     #askBtn {
-      background: rgba(42, 84, 56, 0.45);
-      border-color: rgba(214, 196, 160, 0.65);
+      background: rgba(42, 84, 56, 0.28);
+      border-color: rgba(214, 196, 160, 0.55);
     }
 
-    /* Ответ — тоже таблетка */
     #answer {
       white-space: pre-wrap;
       margin-top: 16px;
       padding: 18px 22px;
       border-radius: 26px;
-      border: 1px solid var(--pill-border);
-      background: var(--pill-bg);
       color: var(--pill-text);
       min-height: 72px;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
     }
 
     .muted {
@@ -190,7 +167,6 @@
       color: #ffd7d7;
     }
 
-    /* Мобильная адаптация */
     @media (max-width: 520px) {
       .page { padding: 16px 12px 32px; }
       select { min-width: 100%; }
