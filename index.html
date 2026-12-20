@@ -81,7 +81,7 @@
     .card { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 24px; padding: 22px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 14px 40px rgba(0,0,0,0.4); margin-bottom: 18px; }
     h2 { margin: 0 0 10px; font-size: 1.3rem; }
     .muted { color: var(--text-muted); font-size: 0.95rem; }
-    textarea, input[type="text"], input[type="date"], input[type="time"], input[type="password"] {
+    textarea, input[type="text"], input[type="date"], input[type="time"] {
       width: 100%; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--border);
       background: var(--input-bg); color: var(--text); font: inherit; font-size: 1rem; outline: none;
     }
@@ -144,13 +144,6 @@
     .events-day-item .time { color: var(--accent); font-weight: 700; }
     .events-day-item .thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
 
-    .auth-screen { position: fixed; inset: 0; background: #07120c; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .auth-box { width: 100%; max-width: 420px; background: #0d2116; border: 1px solid var(--border-strong); border-radius: 22px; padding: 24px; }
-    .auth-box h2 { margin-bottom: 14px; }
-    .auth-box .field { margin-bottom: 12px; }
-    .auth-box .field label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
-    #authError { color: var(--error); margin-top: 10px; font-size: 0.9rem; min-height: 1.2em; }
-
     .staff-item { padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: rgba(8,20,13,0.75); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; }
     .staff-item .role { color: var(--text-muted); font-size: 0.9rem; }
     .eom-box { padding: 14px; border-radius: 16px; border: 1px solid var(--border); background: rgba(28,74,46,0.45); margin-top: 10px; }
@@ -178,23 +171,6 @@
 </head>
 <body>
 
-  <!-- Экран входа -->
-  <div class="auth-screen" id="authScreen">
-    <div class="auth-box">
-      <h2>Вход для сотрудников</h2>
-      <div class="field">
-        <label>ФИО</label>
-        <input type="text" id="authFio" placeholder="Исрафилов Анас Айратович" />
-      </div>
-      <div class="field">
-        <label>Секретный код</label>
-        <input type="password" id="authCode" placeholder="Код" />
-      </div>
-      <button id="authBtn" type="button">Войти</button>
-      <p class="muted" id="authError"></p>
-    </div>
-  </div>
-
   <header class="topbar">
     <button class="burger" id="burgerBtn" aria-label="Открыть меню">☰</button>
     <div class="brand">
@@ -216,7 +192,6 @@
     <button class="nav-item" data-tab="calendar">Календарь событий</button>
     <button class="nav-item" data-tab="staff">Сотрудники</button>
     <button class="nav-item" data-tab="meetings">Заявка на встречу</button>
-    <button class="nav-item" id="logoutBtn" style="color:var(--error);">Выйти</button>
     <div class="sidebar-footer">
       Корпоративный портал<br />© BatonCHIK Store
     </div>
@@ -330,50 +305,7 @@
 
   <script>
     const WORKER_URL = "https://doc-chat-api.anas2013tatar.workers.dev";
-
-    // ===== Авторизация =====
-    let currentEmployee = null;
-    const authScreen = document.getElementById("authScreen");
-    const authFio = document.getElementById("authFio");
-    const authCode = document.getElementById("authCode");
-    const authBtn = document.getElementById("authBtn");
-    const authError = document.getElementById("authError");
-
-    async function tryLogin() {
-      const fio = authFio.value.trim();
-      const code = authCode.value.trim();
-      if (!fio || !code) { authError.textContent = "Введите ФИО и код"; return; }
-      authBtn.disabled = true;
-      authError.textContent = "";
-      try {
-        const resp = await fetch(WORKER_URL + "/api/auth", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ fio: fio, code: code })
-        });
-        const data = await resp.json();
-        if (!resp.ok || !data.ok) {
-          authError.textContent = data.error || "Неверное ФИО или код";
-          return;
-        }
-        currentEmployee = data.employee;
-        localStorage.setItem("batonchik_employee", JSON.stringify(currentEmployee));
-        authScreen.style.display = "none";
-        initAfterAuth();
-      } catch (e) {
-        authError.textContent = "Ошибка: " + e.message;
-      } finally {
-        authBtn.disabled = false;
-      }
-    }
-    authBtn.addEventListener("click", tryLogin);
-    authCode.addEventListener("keydown", function (e) { if (e.key === "Enter") tryLogin(); });
-
-    // Выход
-    document.getElementById("logoutBtn").addEventListener("click", function () {
-      localStorage.removeItem("batonchik_employee");
-      location.reload();
-    });
+    let currentEmployee = { fio: "" };
 
     // ===== Часы МСК и статус =====
     function updateClockAndStatus() {
@@ -845,7 +777,7 @@
             staff: staffData,
             vacations: vacationsData,
             deliveries: deliveriesData,
-            requester: currentEmployee ? currentEmployee.fio : ""
+            requester: ""
           }),
         });
         if (!resp.ok || !resp.body) {
@@ -890,7 +822,7 @@
             body: JSON.stringify({
               question: question,
               answer: full,
-              requester: currentEmployee ? currentEmployee.fio : ""
+              requester: ""
             })
           }).catch(function () {});
         }
@@ -924,7 +856,7 @@
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            requester: currentEmployee ? currentEmployee.fio : "",
+            requester: "",
             withWhom: withWhom,
             date: date,
             time: time,
@@ -968,7 +900,6 @@
         let contextText = "";
         if (lastQuestion) contextText += "Последний вопрос: " + lastQuestion + "\n";
         if (lastAnswer && lastAnswer !== "Ответ появится здесь…") contextText += "Последний ответ: " + lastAnswer.slice(0, 1500) + "\n";
-        contextText += "Сотрудник: " + (currentEmployee ? currentEmployee.fio : "не указан") + "\n";
         contextText += "Страница: " + window.location.href + "\n";
         contextText += "Браузер: " + (navigator.userAgent || "").slice(0, 200);
 
@@ -989,28 +920,14 @@
       }
     });
 
-    // ===== Инициализация после входа =====
-    function initAfterAuth() {
-      renderCalendar();
-      renderHome();
-      loadCalendar();
-      loadAllDocuments();
-      loadStaff();
-      loadVacations();
-      loadDeliveries();
-    }
-
-    // Проверка сохранённой авторизации
-    (function checkSavedAuth() {
-      try {
-        const raw = localStorage.getItem("batonchik_employee");
-        if (raw) {
-          currentEmployee = JSON.parse(raw);
-          authScreen.style.display = "none";
-          initAfterAuth();
-        }
-      } catch (e) {}
-    })();
+    // ===== Инициализация =====
+    renderCalendar();
+    renderHome();
+    loadCalendar();
+    loadAllDocuments();
+    loadStaff();
+    loadVacations();
+    loadDeliveries();
   </script>
 </body>
 </html>
