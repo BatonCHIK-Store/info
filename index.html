@@ -485,12 +485,7 @@
       max-width: 100%;
     }
 
-    .event-time-badge {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* ===== Модалка события ===== */
+    /* ===== Модалки ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -556,6 +551,15 @@
     .events-day-item .time {
       color: var(--accent);
       font-weight: 700;
+    }
+
+    .events-day-item .thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     @media (max-width: 640px) {
@@ -878,8 +882,7 @@
           timeSpan.textContent = ev.time ? ev.time + " — " : "";
           info.appendChild(timeSpan);
 
-          const titleText = document.createTextNode(ev.title || "Событие");
-          info.appendChild(titleText);
+          info.appendChild(document.createTextNode(ev.title || "Событие"));
 
           if (ev.description) {
             const desc = document.createElement("div");
@@ -890,6 +893,16 @@
           }
 
           item.appendChild(info);
+
+          if (ev.photo) {
+            const img = document.createElement("img");
+            img.className = "thumb";
+            img.src = ev.photo;
+            img.alt = "";
+            img.onerror = function () { this.style.display = "none"; };
+            item.appendChild(img);
+          }
+
           dayEventsList.appendChild(item);
         });
       }
@@ -923,6 +936,13 @@
     function buildHeroSlide(ev) {
       const slide = document.createElement("div");
       slide.className = "dash-hero-slide";
+
+      if (ev.photo) {
+        const bg = document.createElement("div");
+        bg.className = "dash-hero-bg";
+        bg.style.backgroundImage = "url('" + ev.photo + "')";
+        slide.appendChild(bg);
+      }
 
       const content = document.createElement("div");
       content.className = "dash-hero-content";
@@ -998,10 +1018,7 @@
       window.updateHeroPosition = updateHeroPosition;
       updateHeroPosition();
 
-      // Свайп
-      let startX = 0;
-      let currentX = 0;
-      let dragging = false;
+      let startX = 0, currentX = 0, dragging = false;
 
       function onStart(x) {
         startX = x; currentX = x; dragging = true;
