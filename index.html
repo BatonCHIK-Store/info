@@ -17,12 +17,7 @@
     }
 
     * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-    }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
 
     body {
       font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -226,7 +221,6 @@
     }
 
     h2 { margin: 0 0 10px; font-size: 1.3rem; }
-
     .muted { color: var(--text-muted); font-size: 0.95rem; }
 
     textarea, input[type="text"] {
@@ -309,7 +303,7 @@
       color: var(--accent);
     }
 
-    /* ===== Карусель с плавным перелистыванием и свайпом ===== */
+    /* ===== Карусель ===== */
     .dash-hero-wrap {
       position: relative;
       overflow: hidden;
@@ -398,7 +392,105 @@
 
     .empty-state { color: var(--text-muted); font-size: 0.95rem; }
 
-    /* ===== Модалка поддержки ===== */
+    /* ===== Кастомный тёмный календарь ===== */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .calendar-month {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .calendar-nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cal-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .calendar-weekday {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 6px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      min-width: 0;
+    }
+
+    .calendar-cell {
+      min-width: 0;
+      min-height: 96px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(8, 20, 13, 0.65);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      overflow: hidden;
+    }
+
+    .calendar-cell:hover {
+      border-color: var(--border-strong);
+      background: rgba(14, 34, 22, 0.85);
+    }
+
+    .calendar-cell.other-month { opacity: 0.4; }
+
+    .calendar-cell.today {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .cell-day {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .cell-event {
+      font-size: 0.72rem;
+      line-height: 1.2;
+      padding: 3px 6px;
+      border-radius: 8px;
+      background: rgba(28, 74, 46, 0.78);
+      border: 1px solid var(--border);
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .event-time-badge {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* ===== Модалка события ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -444,33 +536,44 @@
 
     .modal .modal-actions button { flex: 1 1 auto; }
 
-    /* ===== Календарь (тёмная тема) ===== */
-    .calendar-wrap {
-      width: 100%;
-      border-radius: 18px;
-      overflow: hidden;
+    .events-day-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      background: #0d2116;
+      background: rgba(8, 20, 13, 0.75);
+      margin-bottom: 8px;
     }
 
-    .calendar-wrap iframe {
-      display: block;
-      width: 100%;
-      height: 70vh;
-      min-height: 500px;
-      border: 0;
+    .events-day-item .info {
+      font-size: 0.95rem;
+      flex: 1 1 auto;
+    }
+
+    .events-day-item .time {
+      color: var(--accent);
+      font-weight: 700;
     }
 
     @media (max-width: 640px) {
+      .calendar-cell { min-height: 64px; padding: 4px; border-radius: 10px; }
+      .cell-event { font-size: 0.6rem; padding: 2px 4px; }
+      .cell-day { font-size: 0.75rem; }
+      .calendar-weekday { font-size: 0.65rem; padding: 4px 0; }
       .dash-title { font-size: 1.3rem; }
       .dash-hero-slide { min-height: 240px; }
-      .calendar-wrap iframe { height: 60vh; min-height: 400px; }
     }
 
     @media (max-width: 520px) {
       .page { padding: 18px 12px 40px; }
       .card { padding: 16px; border-radius: 20px; }
       button { padding: 11px 18px; }
+      .calendar-grid { gap: 4px; }
+      .calendar-cell { min-height: 56px; padding: 3px; }
+      .cell-event { font-size: 0.55rem; }
     }
   </style>
 </head>
@@ -521,20 +624,28 @@
 
     <section class="tab-content" id="tab-calendar">
       <div class="card">
-        <h2>Календарь событий</h2>
-        <div class="calendar-wrap">
-          <iframe
-            src="https://calendar.google.com/calendar/embed?src=b9c4aaef971836037d78d8b2e711fc7338615443e56e3e68f707acf90913df6b%40group.calendar.google.com&ctz=Europe%2FMoscow&mode=MONTH&hl=ru&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&showTz=0&bgcolor=%230d2116&color=%231c4a2e"
-            style="border: 0"
-            width="100%"
-            height="600"
-            frameborder="0"
-            scrolling="no"></iframe>
+        <div class="calendar-header">
+          <div class="calendar-month" id="calendarMonth">—</div>
+          <div class="calendar-nav">
+            <button class="cal-btn" id="prevMonth">←</button>
+            <button class="cal-btn" id="nextMonth">→</button>
+          </div>
         </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
       </div>
     </section>
 
   </main>
+
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal">
+      <h3 id="modalTitle">События дня</h3>
+      <div id="dayEventsList"></div>
+      <div class="modal-actions">
+        <button id="closeEventModalBtn" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="supportModal">
     <div class="modal">
@@ -623,18 +734,172 @@
 
     // ===== Календарь =====
     let calendarEvents = [];
+    let currentDate = new Date();
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function formatDate(y, m, d) { return y + "-" + pad2(m + 1) + "-" + pad2(d); }
 
     async function loadCalendar() {
       try {
         const resp = await fetch(WORKER_URL + "/api/calendar");
         const data = await resp.json();
         calendarEvents = data.events || [];
+        renderCalendar();
         renderHome();
       } catch (e) {
         calendarEvents = [];
+        renderCalendar();
         renderHome();
       }
     }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      const monthLabel = document.getElementById("calendarMonth");
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      const monthNames = [
+        "Январь","Февраль","Март","Апрель","Май","Июнь",
+        "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
+      ];
+      monthLabel.textContent = monthNames[month] + " " + year;
+
+      const weekdays = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+      grid.innerHTML = "";
+      weekdays.forEach(function (wd) {
+        const el = document.createElement("div");
+        el.className = "calendar-weekday";
+        el.textContent = wd;
+        grid.appendChild(el);
+      });
+
+      const firstDay = new Date(year, month, 1);
+      let startDay = firstDay.getDay();
+      startDay = (startDay === 0) ? 6 : startDay - 1;
+
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+
+      const today = new Date();
+      const todayStr = formatDate(today.getFullYear(), today.getMonth(), today.getDate());
+
+      for (let i = 0; i < startDay; i++) {
+        const d = prevMonthDays - startDay + i + 1;
+        grid.appendChild(createCell(year, month - 1, d, true, todayStr));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        grid.appendChild(createCell(year, month, d, false, todayStr));
+      }
+
+      const totalCells = startDay + daysInMonth;
+      const remaining = (7 - (totalCells % 7)) % 7;
+      for (let d = 1; d <= remaining; d++) {
+        grid.appendChild(createCell(year, month + 1, d, true, todayStr));
+      }
+    }
+
+    function createCell(year, month, day, isOtherMonth, todayStr) {
+      const cell = document.createElement("div");
+      cell.className = "calendar-cell";
+      if (isOtherMonth) cell.classList.add("other-month");
+
+      const dateObj = new Date(year, month, day);
+      const y = dateObj.getFullYear();
+      const m = dateObj.getMonth();
+      const d = dateObj.getDate();
+      const dateStr = formatDate(y, m, d);
+
+      if (dateStr === todayStr) cell.classList.add("today");
+
+      const dayEl = document.createElement("div");
+      dayEl.className = "cell-day";
+      dayEl.textContent = day;
+      cell.appendChild(dayEl);
+
+      const dayEvents = calendarEvents.filter(function (ev) { return ev.date === dateStr; });
+      dayEvents.slice(0, 2).forEach(function (ev) {
+        const evEl = document.createElement("div");
+        evEl.className = "cell-event";
+        evEl.textContent = (ev.time ? ev.time + " " : "") + (ev.title || "Событие");
+        evEl.title = (ev.time ? ev.time + " " : "") + (ev.title || "") + (ev.description ? " — " + ev.description : "");
+        cell.appendChild(evEl);
+      });
+      if (dayEvents.length > 2) {
+        const more = document.createElement("div");
+        more.className = "cell-event";
+        more.textContent = "+ ещё " + (dayEvents.length - 2);
+        cell.appendChild(more);
+      }
+
+      cell.addEventListener("click", function () {
+        openDayModal(dateStr);
+      });
+
+      return cell;
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", function () {
+      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    document.getElementById("nextMonth").addEventListener("click", function () {
+      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    // ===== Модалка дня =====
+    const eventModal = document.getElementById("eventModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const dayEventsList = document.getElementById("dayEventsList");
+    const closeEventModalBtn = document.getElementById("closeEventModalBtn");
+
+    function openDayModal(dateStr) {
+      modalTitle.textContent = "События на " + dateStr;
+      dayEventsList.innerHTML = "";
+
+      const dayEvents = calendarEvents.filter(function (ev) { return ev.date === dateStr; });
+      if (!dayEvents.length) {
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "На этот день событий нет.";
+        dayEventsList.appendChild(empty);
+      } else {
+        dayEvents.forEach(function (ev) {
+          const item = document.createElement("div");
+          item.className = "events-day-item";
+
+          const info = document.createElement("div");
+          info.className = "info";
+
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "time";
+          timeSpan.textContent = ev.time ? ev.time + " — " : "";
+          info.appendChild(timeSpan);
+
+          const titleText = document.createTextNode(ev.title || "Событие");
+          info.appendChild(titleText);
+
+          if (ev.description) {
+            const desc = document.createElement("div");
+            desc.className = "muted";
+            desc.style.marginTop = "4px";
+            desc.textContent = ev.description;
+            info.appendChild(desc);
+          }
+
+          item.appendChild(info);
+          dayEventsList.appendChild(item);
+        });
+      }
+
+      eventModal.classList.add("visible");
+    }
+
+    closeEventModalBtn.addEventListener("click", function () {
+      eventModal.classList.remove("visible");
+    });
 
     // ===== Карусель =====
     let heroEvents = [];
@@ -658,13 +923,6 @@
     function buildHeroSlide(ev) {
       const slide = document.createElement("div");
       slide.className = "dash-hero-slide";
-
-      if (ev.photo) {
-        const bg = document.createElement("div");
-        bg.className = "dash-hero-bg";
-        bg.style.backgroundImage = "url('" + ev.photo + "')";
-        slide.appendChild(bg);
-      }
 
       const content = document.createElement("div");
       content.className = "dash-hero-content";
@@ -726,9 +984,18 @@
         dots.appendChild(dot);
       }
       wrap.appendChild(dots);
-
       heroWrap.appendChild(wrap);
 
+      function updateHeroPosition() {
+        track.style.transition = "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)";
+        track.style.transform = "translateX(" + (-heroIndex * 100) + "%)";
+        dots.querySelectorAll(".dash-dot").forEach(function (d, idx) {
+          if (idx === heroIndex % count) d.classList.add("active");
+          else d.classList.remove("active");
+        });
+      }
+
+      window.updateHeroPosition = updateHeroPosition;
       updateHeroPosition();
 
       // Свайп
@@ -737,9 +1004,7 @@
       let dragging = false;
 
       function onStart(x) {
-        startX = x;
-        currentX = x;
-        dragging = true;
+        startX = x; currentX = x; dragging = true;
         track.style.transition = "none";
       }
       function onMove(x) {
@@ -762,32 +1027,12 @@
         updateHeroPosition();
       }
 
-      track.addEventListener("touchstart", function (e) {
-        onStart(e.touches[0].clientX);
-      }, { passive: true });
-      track.addEventListener("touchmove", function (e) {
-        onMove(e.touches[0].clientX);
-      }, { passive: true });
+      track.addEventListener("touchstart", function (e) { onStart(e.touches[0].clientX); }, { passive: true });
+      track.addEventListener("touchmove", function (e) { onMove(e.touches[0].clientX); }, { passive: true });
       track.addEventListener("touchend", onEnd);
-
-      track.addEventListener("mousedown", function (e) {
-        onStart(e.clientX);
-      });
-      window.addEventListener("mousemove", function (e) {
-        if (dragging) onMove(e.clientX);
-      });
+      track.addEventListener("mousedown", function (e) { onStart(e.clientX); });
+      window.addEventListener("mousemove", function (e) { if (dragging) onMove(e.clientX); });
       window.addEventListener("mouseup", onEnd);
-
-      function updateHeroPosition() {
-        track.style.transition = "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)";
-        track.style.transform = "translateX(" + (-heroIndex * 100) + "%)";
-        dots.querySelectorAll(".dash-dot").forEach(function (d, idx) {
-          if (idx === heroIndex % count) d.classList.add("active");
-          else d.classList.remove("active");
-        });
-      }
-
-      window.updateHeroPosition = updateHeroPosition;
     }
 
     function startHeroRotation() {
@@ -966,6 +1211,7 @@
       }
     });
 
+    renderCalendar();
     renderHome();
     loadCalendar();
     loadAllDocuments();
